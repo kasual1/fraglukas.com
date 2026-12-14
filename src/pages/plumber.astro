@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Plumber · 3D model" description="A stylised 3D plumber, built with three.js.">
+  <main>
+    <canvas id="stage" aria-label="Interactive 3D plumber model. Drag to rotate, scroll to zoom."></canvas>
+    <div class="ui">
+      <button id="spin" type="button" aria-pressed="true">Auto-rotate</button>
+      <a href="/models/plumber.glb" download>Download .glb</a>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import { buildPlumber } from '../plumber/buildPlumber';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('#stage')!;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.95;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeef3fb);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.set(3.2, 2.1, 5.8);
+
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  key.position.set(3, 6, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = key.shadow.camera.bottom = -3;
+  key.shadow.camera.right = key.shadow.camera.top = 3;
+  key.shadow.bias = -0.0005;
+  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xb9c4d6, 0.6));
+
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.ShadowMaterial({ opacity: 0.18 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const plumber = buildPlumber();
+  scene.add(plumber);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 1.3, 0);
+  controls.enableDamping = true;
+  controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.autoRotateSpeed = 1.2;
+  controls.minDistance = 2;
+  controls.maxDistance = 12;
+
+  const spin = document.querySelector<HTMLButtonElement>('#spin')!;
+  spin.setAttribute('aria-pressed', String(controls.autoRotate));
+  spin.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    spin.setAttribute('aria-pressed', String(controls.autoRotate));
+  });
+
+  if (import.meta.env.DEV) {
+    window.addEventListener('setcam', (e) => {
+      const [x, y, z] = (e as CustomEvent<[number, number, number]>).detail;
+      camera.position.set(x, y, z);
+    });
+  }
+
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(canvas);
+
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
+</script>
+
+<style>
+  main {
+    position: relative;
+    height: 100dvh;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .ui {
+    position: absolute;
+    inset: auto 0 1.25rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    font: 600 0.9rem/1 system-ui, sans-serif;
+  }
+
+  .ui button,
+  .ui a {
+    padding: 0.6rem 1rem;
+    border: 1px solid #c7d0de;
+    border-radius: 999px;
+    background: #fff;
+    color: #1d2533;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui button[aria-pressed='false'] {
+    opacity: 0.6;
+  }
+</style>
