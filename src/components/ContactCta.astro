@@ -1,0 +1,35 @@
+---
+import { site } from '../site';
+
+interface Props {
+  heading?: string;
+  subject?: string;
+}
+
+const { heading = 'Projekt besprechen', subject = 'Projektanfrage' } = Astro.props;
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+---
+
+<section class="cta" id="kontakt" aria-labelledby="kontakt-heading">
+  <h2 id="kontakt-heading">{heading}</h2>
+  <p>
+    <slot>
+      Beschreiben Sie kurz, was Sie haben und wo es hakt. Sie bekommen eine ehrliche Einschätzung,
+      ob und wie ich helfen kann, auch wenn die Antwort „Das brauchen Sie nicht“ lautet.
+    </slot>
+  </p>
+  <p><a class="button" href={mailto}>E-Mail schreiben</a></p>
+</section>
+
+<style>
+  .cta {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+  }
+
+  .cta p:last-child {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import { services } from '../site';
+
+const current = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
+---
+
+<header class="site-header">
+  <a class="brand" href="/">lukasmuehlenbeck<wbr />.dev</a>
+  <nav aria-label="Hauptnavigation">
+    <ul>
+      {
+        services.map((s) => (
+          <li>
+            <a href={s.href} aria-current={current === s.href ? 'page' : undefined}>
+              {s.nav}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href="/#kontakt">Kontakt</a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: var(--wide);
+    margin-inline: auto;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .brand {
+    font-family: var(--mono);
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  li + li {
+    margin-top: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+  nav a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

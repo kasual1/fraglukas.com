@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { site } from '../../site';
+
+const title = 'Vibe Coding und technische Schulden: Warum KI-generierter Code im Betrieb teuer wird';
+const description =
+  'Vibe Coding liefert schnelle Prototypen, aber oft auch Sicherheitslücken, fehlende Tests und unwartbaren Code. Die häufigsten Probleme und wann sich ein Refactoring lohnt.';
+const published = '2026-12-14';
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: published,
+  inLanguage: 'de',
+  author: { '@type': 'Person', name: site.name },
+};
+---
+
+<BaseLayout title={`${title} | ${site.name}`} description={description}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleSchema)} />
+
+  <article>
+    <p class="eyebrow">
+      Artikel · <time datetime={published}>14. Dezember 2026</time>
+    </p>
+    <h1>{title}</h1>
+    <p class="lead">
+      Mit KI-Werkzeugen entsteht in einem Wochenende, wofür ein Team früher Monate brauchte. Das ist
+      ein echter Fortschritt. Doch der schnelle Prototyp hat eine Rechnung, die erst später kommt:
+      technische Schulden, die im Betrieb Geld, Zeit und manchmal Vertrauen kosten.
+    </p>
+
+    <h2>Was mit „Vibe Coding“ gemeint ist</h2>
+    <p>
+      Der Begriff beschreibt eine Arbeitsweise, bei der man einer KI in natürlicher Sprache sagt, was
+      man haben will, und das Ergebnis übernimmt, solange es funktioniert, ohne den Code im Detail zu
+      lesen. Für Experimente und Prototypen ist das großartig. Problematisch wird es, wenn aus dem
+      Prototyp unbemerkt das Produkt wird.
+    </p>
+
+    <h2>Die häufigsten Probleme in KI-generiertem Code</h2>
+
+    <h3>1. Sicherheitslücken, die in der Demo nicht auffallen</h3>
+    <p>
+      API-Schlüssel im Frontend, Datenbankregeln, die jedem Nutzer alles erlauben, fehlende
+      Berechtigungsprüfungen auf dem Server. In der Demo funktioniert alles, weil niemand versucht,
+      die Anwendung zu missbrauchen. Im Internet versucht es früher oder später jemand.
+    </p>
+
+    <h3>2. Abhängigkeiten, die es nicht gibt oder nicht geben sollte</h3>
+    <p>
+      KI-Assistenten schlagen veraltete Pakete mit bekannten Schwachstellen vor, und gelegentlich
+      Paketnamen, die gar nicht existieren. Angreifer registrieren solche Namen gezielt. Ein
+      regelmäßiges Dependency Audit ist deshalb Pflicht.
+    </p>
+
+    <h3>3. Viel Code, wenig Struktur</h3>
+    <p>
+      Jede Anfrage an die KI erzeugt eine neue, in sich schlüssige Lösung, aber nicht unbedingt eine,
+      die zum Rest passt. Das Ergebnis: dieselbe Logik in fünf Varianten, widersprüchliche Annahmen
+      und Dateien, die niemand mehr überblickt. Jede weitere Änderung wird teurer als die vorige.
+    </p>
+
+    <h3>4. Keine Tests, kein Sicherheitsnetz</h3>
+    <p>
+      Ohne automatisierte Tests lässt sich nicht feststellen, ob eine Änderung etwas kaputt macht.
+      Das bremst die Weiterentwicklung und macht jedes Update, ob von Mensch oder KI, zum Risiko.
+    </p>
+
+    <h3>5. Datenschutz als Nachgedanke</h3>
+    <p>
+      Wohin fließen die Nutzerdaten, welche Drittanbieter sind eingebunden, wo steht der Server? Für
+      Anwendungen im deutschen und europäischen Markt sind das keine Nebensächlichkeiten. Die DSGVO
+      fragt nicht, ob der Code von einem Menschen oder einer KI geschrieben wurde.
+    </p>
+
+    <h3>6. Kein durchdachter Betrieb</h3>
+    <p>
+      Fehlerbehandlung, Logging, Monitoring, Backups und ein reproduzierbares Deployment fehlen oft
+      ganz. Solange alles läuft, fällt das nicht auf. Beim ersten Ausfall dafür umso mehr.
+    </p>
+
+    <h2>Wann sich ein Refactoring lohnt</h2>
+    <p>Nicht jeder KI-Prototyp muss sofort aufgeräumt werden. Spätestens fällig ist es, wenn:</p>
+    <ul>
+      <li>echte Kundendaten, Zahlungen oder sensible Informationen verarbeitet werden,</li>
+      <li>das Produkt von einem Experiment zur Grundlage eines Geschäfts wird,</li>
+      <li>neue Features spürbar länger dauern als am Anfang,</li>
+      <li>ein Investor, Großkunde oder Partner nach Sicherheit und Qualität fragt,</li>
+      <li>weitere Entwickler am Code mitarbeiten sollen.</li>
+    </ul>
+
+    <h2>Aufräumen statt wegwerfen</h2>
+    <p>
+      Die gute Nachricht: Ein KI-generierter Prototyp ist selten wertlos. Er enthält die
+      ausprobierte Fachlogik und oft schon das Feedback echter Nutzer. Der wirtschaftlichste Weg ist
+      meist nicht der Neubau, sondern ein strukturiertes Vorgehen:
+    </p>
+    <ol>
+      <li><strong>Audit:</strong> Risiken erfassen und nach Dringlichkeit sortieren.</li>
+      <li><strong>Absichern:</strong> Kritische Sicherheitslücken sofort schließen.</li>
+      <li><strong>Festhalten:</strong> Die wichtigsten Abläufe mit Tests abdecken.</li>
+      <li><strong>Aufräumen:</strong> Schrittweise refaktorieren, während das Produkt weiterläuft.</li>
+      <li><strong>Betreiben:</strong> Monitoring, Updates und Wartung etablieren.</li>
+    </ol>
+
+    <h2>Fazit</h2>
+    <p>
+      KI macht das Schreiben von Code billiger, aber nicht das Verstehen, Absichern und Betreiben.
+      Wer das früh einplant, behält den Geschwindigkeitsvorteil, ohne später mit einem Produkt
+      dazustehen, das niemand mehr gefahrlos ändern kann.
+    </p>
+    <p>
+      Wenn Sie wissen möchten, wo Ihr Projekt steht: Mehr zum
+      <a href="/ki-code-audit-refactoring">KI-Code Audit & Refactoring</a>.
+    </p>
+  </article>
+
+  <ContactCta heading="Ihr Projekt einschätzen lassen" subject="Anfrage KI-Code Audit (Blog)" />
+</BaseLayout>
