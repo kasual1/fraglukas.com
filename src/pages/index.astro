@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="lukasmuehlenbeck.dev"
+  description="A website about web development."
+>
+  <main>
+    <h1>lukasmuehlenbeck<wbr />.dev</h1>
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 1.5rem;
+  }
+
+  h1 {
+    font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(1rem, 5.5vw + 0.25rem, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+</style>
