@@ -7,7 +7,9 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Pages are built as /index.html and /about.html (build.format 'file'), but served as / and /about.
+const path = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
+const canonicalURL = new URL(path, Astro.site);
 ---
 
 <!doctype html>

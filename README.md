@@ -26,6 +26,7 @@ All commands are run from the root of the project:
 ```text
 /
 ├── public/              # Static files served as-is (favicon, images, ...)
+│   ├── _headers         # Cloudflare response headers (caching)
 │   └── favicon.svg
 ├── src/
 │   ├── layouts/         # Page shells: <html>, <head>, metadata
@@ -40,3 +41,14 @@ All commands are run from the root of the project:
 ```
 
 Reusable UI goes in `src/components/` once it is needed. Styles that belong to a single page or component live in that file's `<style>` block, which Astro scopes automatically.
+
+## Deploy
+
+Cloudflare, connected to this GitHub repository: build command `npm run build`, output
+directory `dist`. Every push to `main` deploys to production; other branches get preview URLs.
+
+- `public/_headers` is copied into the build. It lets browsers cache everything in `/_astro/`
+  (file names contain a content hash) for a year.
+- Pages are built as `about.html` rather than `about/index.html`, with `trailingSlash: 'never'`,
+  so Cloudflare serves them at `/about` without a trailing slash.
+- The Node.js version for the build comes from `.nvmrc`.
