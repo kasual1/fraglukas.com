@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { textures, tiled } from './textures.ts';
 
 /**
  * Procedurally builds a stylised 3D plumber in a dynamic running pose:
  * beanie, round glasses, moustache, black tee, blue overalls, tool belt,
  * work gloves, boots — and a plunger raised like a trusty sidekick.
+ *
+ * Materials are physically based with procedural fabric, knit and leather
+ * maps plus a soft sheen, for a modern animated-film look.
  *
  * Y is up, the character faces +Z, and its feet rest on y = 0.
  */
@@ -13,9 +17,9 @@ const C = {
   skin: 0xf2c4a0,
   stubble: 0xd9a787,
   hair: 0x7a4a26,
-  beanie: 0x2a2b2f,
-  shirt: 0x24262b,
-  denim: 0x2f63c9,
+  beanie: 0x2d3036,
+  shirt: 0x26292f,
+  denim: 0x2c62c4,
   denimDark: 0x24509f,
   denimLight: 0x6c95dc,
   brass: 0xd7a93a,
@@ -30,21 +34,115 @@ const C = {
   rubber: 0xd8262c,
   white: 0xfaf7f2,
   pupil: 0x2b1d14,
-  mouth: 0x5a1717,
+  iris: 0x5a3a22,
+  lash: 0x3a2414,
+  blush: 0xf08a7c,
+  stitch: 0xe8a640,
+  mouth: 0x4a1216,
   tongue: 0xe0606a,
   frame: 0xb39a6a,
   torch: 0xf1c232,
 };
 
-const matCache = new Map<string, THREE.MeshStandardMaterial>();
+type Finish = 'denim' | 'knit' | 'jersey' | 'suede' | 'leather' | 'skin' | 'hair' | 'rubber';
+const FINISH = new Map<number, Finish>([
+  [C.denim, 'denim'],
+  [C.denimDark, 'denim'],
+  [C.denimLight, 'denim'],
+  [C.beanie, 'knit'],
+  [C.shirt, 'jersey'],
+  [C.glove, 'suede'],
+  [C.boot, 'leather'],
+  [C.belt, 'leather'],
+  [C.pouch, 'leather'],
+  [C.skin, 'skin'],
+  [C.stubble, 'skin'],
+  [C.hair, 'hair'],
+  [C.sole, 'rubber'],
+]);
+
+const tint = (hex: number, toward: number, t: number) => new THREE.Color(hex).lerp(new THREE.Color(toward), t);
+
+function applyFinish(m: THREE.MeshPhysicalMaterial, finish: Finish | undefined, color: number) {
+  switch (finish) {
+    case 'denim':
+      m.map = tiled(textures.denimColor(), 3);
+      m.normalMap = tiled(textures.denimNormal(), 3);
+      m.normalScale.set(0.55, 0.55);
+      m.roughness = 0.82;
+      m.sheen = 0.25;
+      m.sheenRoughness = 0.45;
+      m.sheenColor = tint(color, 0xffffff, 0.45);
+      break;
+    case 'knit':
+      m.normalMap = tiled(textures.knitNormal(), 2);
+      m.normalScale.set(0.9, 0.9);
+      m.roughness = 0.9;
+      m.sheen = 0.5;
+      m.sheenRoughness = 0.55;
+      m.sheenColor = new THREE.Color(0x707784);
+      break;
+    case 'jersey':
+      m.normalMap = tiled(textures.jerseyNormal(), 3);
+      m.normalScale.set(0.35, 0.35);
+      m.roughness = 0.85;
+      m.sheen = 0.4;
+      m.sheenRoughness = 0.5;
+      m.sheenColor = new THREE.Color(0x5d6470);
+      break;
+    case 'suede':
+      m.normalMap = tiled(textures.suedeNormal(), 2);
+      m.normalScale.set(0.5, 0.5);
+      m.roughness = 0.75;
+      m.sheen = 0.35;
+      m.sheenRoughness = 0.5;
+      m.sheenColor = tint(color, 0xfff1d0, 0.5);
+      break;
+    case 'leather':
+      m.normalMap = tiled(textures.leatherNormal(), 2);
+      m.normalScale.set(0.45, 0.45);
+      m.roughness = 0.5;
+      m.clearcoat = 0.35;
+      m.clearcoatRoughness = 0.45;
+      break;
+    case 'skin':
+      m.roughness = 0.5;
+      m.specularIntensity = 0.5;
+      m.sheen = 0.15;
+      m.sheenRoughness = 0.5;
+      m.sheenColor = new THREE.Color(0xffc7b0);
+      break;
+    case 'hair':
+      m.roughness = 0.65;
+      m.sheen = 0.35;
+      m.sheenRoughness = 0.4;
+      m.sheenColor = new THREE.Color(0xc48a52);
+      break;
+    case 'rubber':
+      m.roughness = 0.7;
+      break;
+  }
+}
+
+const matCache = new Map<string, THREE.MeshPhysicalMaterial>();
 function mat(color: number, roughness = 0.65, metalness = 0, name?: string) {
   const key = `${color}-${roughness}-${metalness}`;
   let m = matCache.get(key);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    m = new THREE.MeshPhysicalMaterial({ color, roughness, metalness });
+    applyFinish(m, FINISH.get(color), color);
     if (name) m.name = name;
     matCache.set(key, m);
   }
+  return m;
+}
+
+/** Denim panel with contrast top-stitching baked into its colour map. */
+function stitchedDenim(key: string, color: number, margin: number, aspect: number) {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff });
+  applyFinish(m, 'denim', color);
+  m.map = textures.stitchedPanel(key, color, C.stitch, margin, aspect);
+  m.name = `Denim-${key}`;
   return m;
 }
 
@@ -138,13 +236,39 @@ function buildHead(parent: THREE.Object3D) {
     mesh(capsule(0.04, 0.12), mat(C.hair, 0.85), head, [s * 0.43, 0.06, 0.07], [0.1, 0, s * -0.08], [0.55, 0.9, 1]);
   }
 
-  // eyes
+  // eyes: relaxed, smiling lids for a confident, friendly look
   for (const s of [-1, 1]) {
-    mesh(sphere(0.075), mat(C.white, 0.3), head, [s * 0.15, 0.06, 0.39], [0, 0, 0], [1, 1.1, 0.6], 'Eye');
-    mesh(sphere(0.038), mat(C.pupil, 0.2), head, [s * 0.145, 0.055, 0.43], [0, 0, 0], [1, 1.1, 0.6], 'Pupil');
-    mesh(sphere(0.011), mat(C.white, 0.1), head, [s * 0.145 + 0.012, 0.07, 0.448], [0, 0, 0], [1, 1, 0.5]);
-    // eyebrows
-    mesh(capsule(0.026, 0.1), mat(C.hair, 0.8), head, [s * 0.165, 0.225, 0.415], [-0.2, s * 0.25, s * 1.4], [1, 1, 0.8], 'Brow');
+    const eye = group(head, [s * 0.15, 0.06, 0.39], [0, 0, 0], 'Eye');
+    const eyeScale: [number, number, number] = [1, 1.1, 0.6];
+    mesh(sphere(0.078), mat(C.white, 0.25), eye, [0, 0, 0], [0, 0, 0], eyeScale, 'EyeWhite');
+    mesh(sphere(0.042), mat(C.iris, 0.2), eye, [0.006, -0.008, 0.035], [0, 0, 0], [1, 1.1, 0.55], 'Iris');
+    mesh(sphere(0.026), mat(C.pupil, 0.15), eye, [0.006, -0.008, 0.043], [0, 0, 0], [1, 1.1, 0.5], 'Pupil');
+    mesh(sphere(0.011), mat(C.white, 0.05), eye, [0.018, 0.008, 0.052], [0, 0, 0], [1, 1, 0.5], 'Catchlight');
+    // upper lid, lowered a touch (calm, self-assured)
+    const lid = group(eye, [0, 0, 0], [0.05, 0, 0], 'UpperLid');
+    mesh(new THREE.SphereGeometry(0.084, 32, 12, 0, Math.PI * 2, 0, 0.95), mat(C.skin, 0.5), lid, [0, 0, 0], [0, 0, 0], eyeScale);
+    mesh(new THREE.TorusGeometry(0.084 * Math.sin(0.95), 0.008, 8, 40), mat(C.lash, 0.6), lid, [0, 0.084 * Math.cos(0.95) * 1.1, 0], [Math.PI / 2, 0, 0], [1, 0.6, 1], 'LashLine');
+    // lower lid pushed up by the smile
+    const lower = group(eye, [0, 0, 0], [-0.62, 0, 0], 'LowerLid');
+    mesh(new THREE.SphereGeometry(0.084, 32, 12, 0, Math.PI * 2, Math.PI - 0.95, 0.95), mat(C.skin, 0.5), lower, [0, 0, 0], [0, 0, 0], eyeScale);
+    // arched brows; the left one cocked a little higher
+    const lift = s > 0 ? 0.025 : 0;
+    const brow = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(s * 0.085, 0.235 + lift * 0.4, 0.44),
+      new THREE.Vector3(s * 0.14, 0.262 + lift, 0.43),
+      new THREE.Vector3(s * 0.205, 0.255 + lift, 0.405),
+      new THREE.Vector3(s * 0.255, 0.22 + lift * 0.6, 0.37),
+    ]);
+    const browMesh = mesh(new THREE.TubeGeometry(brow, 24, 0.024, 12), mat(C.hair, 0.65), head, [0, 0, 0], [0, 0, 0], [1, 1, 1], 'Brow');
+    browMesh.scale.set(1, 1.15, 1);
+    for (const t of [0, 1]) {
+      const p = brow.getPoint(t);
+      mesh(sphere(0.024, 16, 12), mat(C.hair, 0.65), head, [p.x, p.y * 1.15, p.z]);
+    }
+    // round cheeks lifted by the grin, with a soft blush
+    mesh(sphere(0.11), mat(C.skin, 0.5), head, [s * 0.21, -0.1, 0.33], [0, 0, 0], [1, 0.8, 0.75], 'Cheek');
+    const blush = new THREE.MeshPhysicalMaterial({ color: C.blush, roughness: 0.6, transparent: true, opacity: 0.35, depthWrite: false });
+    mesh(sphere(0.075), blush, head, [s * 0.255, -0.09, 0.38], [0, s * 0.6, 0], [1, 0.6, 0.35], 'Blush').castShadow = false;
   }
 
   // round wire glasses
@@ -176,10 +300,24 @@ function buildHead(parent: THREE.Object3D) {
     mesh(sphere(0.06), stache, head, [s * 0.22, -0.22, 0.34], [0, 0, 0], [0.9, 1, 0.8]);
   }
 
-  // open happy mouth
-  mesh(sphere(0.12), mat(C.mouth, 0.6), head, [0, -0.27, 0.36], [0.25, 0, 0], [1, 0.55, 0.5], 'Mouth');
-  mesh(sphere(0.07), mat(C.tongue, 0.6), head, [0, -0.3, 0.385], [0.25, 0, 0], [1.1, 0.45, 0.45], 'Tongue');
-  mesh(new THREE.BoxGeometry(0.17, 0.03, 0.04), mat(C.white, 0.3), head, [0, -0.225, 0.405], [0.2, 0, 0], [1, 1, 1], 'Teeth');
+  // broad, confident grin: a D-shaped mouth under the moustache, upper teeth showing
+  const grin = group(head, [0, -0.205, 0.352], [-0.05, 0, 0.05], 'Grin');
+  const mouthMat = new THREE.MeshPhysicalMaterial({ color: C.mouth, roughness: 0.55, side: THREE.DoubleSide });
+  mesh(new THREE.SphereGeometry(0.15, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mouthMat, grin, [0, 0, 0], [0, 0, 0], [1.2, 0.72, 0.62], 'Mouth');
+  mesh(sphere(0.06), mat(C.tongue, 0.45), grin, [0, -0.085, 0.04], [0.3, 0, 0], [1.3, 0.4, 0.6], 'Tongue');
+  mesh(
+    new THREE.CylinderGeometry(0.449, 0.445, 0.062, 40, 1, true, -0.25, 0.5),
+    mat(C.white, 0.25),
+    head,
+    [0, -0.236, 0],
+    [-0.05, 0, 0.05],
+    [1, 1, 1],
+    'Teeth',
+  );
+  // smile corners
+  for (const s of [-1, 1]) {
+    mesh(capsule(0.012, 0.035), mat(C.stubble, 0.6), head, [s * 0.19, -0.2 + s * 0.008, 0.38], [0, s * 0.5, s * -0.5], [1, 1, 0.8], 'SmileCorner');
+  }
 
   // beanie: dome + ribbed fold-up cuff
   const knit = mat(C.beanie, 0.95);
@@ -331,7 +469,7 @@ export function buildPlumber(): THREE.Group {
   // bib panel hugging the chest
   mesh(
     new THREE.SphereGeometry(0.385, 48, 24, Math.PI / 2 - 0.62, 1.24, 1.05, 1.1),
-    denim,
+    stitchedDenim('bib', C.denim, 0.035, 1.25),
     torso,
     [0, 0.42, 0],
     [0, 0, 0],
@@ -339,8 +477,8 @@ export function buildPlumber(): THREE.Group {
     'Bib',
   );
   mesh(
-    new THREE.SphereGeometry(0.389, 32, 16, Math.PI / 2 - 0.3, 0.6, 1.25, 0.45),
-    mat(C.denimDark, 0.8),
+    new THREE.SphereGeometry(0.39, 32, 16, Math.PI / 2 - 0.3, 0.6, 1.25, 0.45),
+    stitchedDenim('pocket', C.denimDark, 0.07, 1.5),
     torso,
     [0, 0.42, 0],
     [0, 0, 0],
@@ -388,7 +526,7 @@ export function buildPlumber(): THREE.Group {
 
   /* neck + head */
   mesh(cyl(0.12, 0.14, 0.15), mat(C.skin, 0.55), torso, [0, 0.76, 0.02]);
-  const neck = group(torso, [0, 0.84, 0.05], [-0.18, 0.25, 0.05], 'Neck');
+  const neck = group(torso, [0, 0.84, 0.05], [-0.14, 0.55, 0.09], 'Neck');
   const head = buildHead(neck);
   head.position.set(0, 0.4, 0.04);
 

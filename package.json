@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@napi-rs/canvas": "^1.2.1",
     "@types/node": "^22.20.8",
     "@types/three": "^0.187.0",
     "typescript": "^6.0.3"
