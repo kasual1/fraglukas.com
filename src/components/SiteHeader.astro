@@ -10,7 +10,7 @@ const inServices = services.some((s) => s.href === current);
 <header class="site-header">
   <a class="brand" href="/">
     <span class="face">
-      <Image src={logo} alt="" width={72} height={72} densities={[1, 2]} loading="eager" />
+      <Image src={logo} alt="" width={65} height={65} densities={[1, 2]} loading="eager" />
       <!-- Pupils and glare. Coordinates match the 512x512 logo-face.png; adjust them if it changes. -->
       <svg viewBox="0 0 512 512" aria-hidden="true">
         <circle class="pupil" cx="186" cy="239" r="11" />
@@ -28,8 +28,13 @@ const inServices = services.some((s) => s.href === current);
   </a>
   <nav aria-label="Hauptnavigation">
     <!-- Phones only: everything below goes behind this button. -->
-    <button type="button" class="toggle" aria-expanded="false" aria-controls="site-nav">
-      Menü
+    <button
+      type="button"
+      class="toggle"
+      aria-label="Menü"
+      aria-expanded="false"
+      aria-controls="site-nav"
+    >
       <svg viewBox="0 0 16 12" aria-hidden="true">
         <path class="lines" d="M1 1h14M1 6h14M1 11h14"></path>
         <path class="cross" d="M3 1l10 10M13 1L3 11"></path>
@@ -183,7 +188,7 @@ const inServices = services.some((s) => s.href === current);
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: clamp(1.375rem, 7vw, 1.75rem);
+    font-size: 1.575rem;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1;
@@ -358,11 +363,12 @@ const inServices = services.some((s) => s.href === current);
     }
 
     .brand {
-      font-size: clamp(1.125rem, 5.4vw, 1.75rem);
+      font-size: 1.125rem;
     }
 
+    /* Lower than the 44px menu button, which sets the header's height (--header in HeroScene.astro). */
     .face img {
-      width: clamp(2.75rem, 14vw, 3.25rem);
+      width: 2.5rem;
       height: auto;
     }
 
@@ -385,15 +391,17 @@ const inServices = services.some((s) => s.href === current);
       flex-basis: auto;
     }
 
+    /* Only the icon, in a 44px square; the icon's right edge lines up with the page margin. */
     .toggle {
       display: inline-flex;
-      gap: 0.5rem;
-      padding-block: 0.625rem;
-      font-size: 0.9375rem;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: -0.75rem;
     }
 
     .toggle svg {
-      width: 1rem;
+      width: 1.25rem;
       stroke-linecap: round;
     }
 
@@ -415,7 +423,7 @@ const inServices = services.some((s) => s.href === current);
       top: 100%;
       right: 0;
       left: 0;
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: 0;
       padding: 0.25rem 1.5rem 0.75rem;
@@ -423,11 +431,37 @@ const inServices = services.some((s) => s.href === current);
       background: Canvas;
       box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.08);
       font-size: 1rem;
+      /* Closed: hidden instead of display: none, so opening and closing can be animated. */
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 -0.5rem;
     }
 
     .toggle[aria-expanded='true'] + .bar {
-      display: flex;
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
     }
+  }
+
+  /* Fades in while sliding down a little; on closing it stays visible until it has faded out. */
+  @media (max-width: 36rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .bar {
+      transition:
+        opacity 0.18s ease-in,
+        translate 0.18s ease-in,
+        visibility 0s 0.18s;
+    }
+
+    .toggle[aria-expanded='true'] + .bar {
+      transition:
+        opacity 0.22s ease-out,
+        translate 0.22s ease-out,
+        visibility 0s;
+    }
+  }
+
+  @media (max-width: 36rem) and (scripting: enabled) {
 
     /* The services are listed directly, without their own dropdown. */
     .group > button {

@@ -22,7 +22,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
       ich helfen kann, auch wenn die Antwort „Das brauchst du nicht“ lautet.
     </slot>
   </p>
-  <p><a class="button" href={mailto}>E-Mail schreiben</a></p>
+  <p><a class="button" href={mailto}>Kontakt aufnehmen</a></p>
   <div class="mug">
     <Image src={picture} alt="" width={140} densities={[1, 2]} />
     <Steam />
@@ -66,17 +66,23 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
   }
 
   /*
-   * Narrow windows: the mug (0.726 of its width above the card's bottom edge) only reaches the
-   * row with the button, so the text above can use the full width. From about 33rem it would
-   * reach the text.
+   * Phones: no mug, so the card and its text get the full width. The card is as far from the
+   * section above as sections are from each other (h2 in global.css).
    */
-  @media (max-width: 30rem) {
+  @media (max-width: 36rem) {
     .cta {
       --padding: 1.25rem;
+
+      margin-top: 3.5rem;
+      margin-right: 0;
     }
 
-    .cta p:not(:last-of-type) {
+    .cta p {
       padding-right: 0;
+    }
+
+    .mug {
+      display: none;
     }
   }
 

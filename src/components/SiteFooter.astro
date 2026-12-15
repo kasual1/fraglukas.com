@@ -1,13 +1,6 @@
----
-import { site } from '../site';
----
-
 <footer class="site-footer">
-  <p>© {new Date().getFullYear()} {site.name}</p>
+  <p>© {new Date().getFullYear()} fraglukas.com</p>
   <!-- TODO: Impressum and Datenschutzerklärung are required for a German business site. -->
-  <ul>
-    <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-  </ul>
 </footer>
 
 <style>
@@ -23,24 +16,7 @@ import { site } from '../site';
     font-size: 0.875rem;
   }
 
-  p,
-  ul {
+  p {
     margin: 0;
-  }
-
-  li + li {
-    margin-top: 0;
-  }
-
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  a {
-    color: inherit;
   }
 </style>

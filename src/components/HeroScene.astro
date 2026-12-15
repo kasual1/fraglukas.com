@@ -236,8 +236,8 @@ import SiteHeader from './SiteHeader.astro';
         --above: 18.375rem;
         /* How far the text starts above the laptop's box. */
         --intro: 7.375rem;
-        /* The phone header's height: its padding plus the logo, see SiteHeader.astro. */
-        --header: calc(1.5rem + clamp(2.75rem, 14vw, 3.25rem));
+        /* The phone header's height: its padding plus the 44px menu button, see SiteHeader.astro. */
+        --header: 4.25rem;
 
         /* Where the laptop alone (852x756) is in the middle of the space below the header. */
         --centred: calc((100svh - var(--header) - var(--width) * 756 / 852) / 2);

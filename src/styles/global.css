@@ -108,10 +108,13 @@ dd {
   margin: 0.25rem 0 0;
 }
 
-/* Phones: a column of about 36 characters, so less indent and a smaller lead. */
+/*
+ * Phones: a column of about 36 characters, so less indent and a smaller lead. On a long, narrow
+ * page the sections need more space between them to stay apart.
+ */
 @media (max-width: 36rem) {
   h2 {
-    margin-top: 2.25rem;
+    margin-top: 3.5rem;
   }
 
   ul,
