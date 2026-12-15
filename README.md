@@ -50,7 +50,7 @@ Reusable UI goes in `src/components/` once it is needed. Styles that belong to a
 Cloudflare, connected to this GitHub repository: build command `npm run build`, output
 directory `dist`. Every push to `main` deploys to production; other branches get preview URLs.
 
-- `public/_headers` is copied into the build. It lets browsers cache everything in `/_astro/`
+- `public/_headers` is copied into the build. It lets browsers cache everything in `/_static/`
   (file names contain a content hash) for a year.
 - Pages are built as `about.html` rather than `about/index.html`, with `trailingSlash: 'never'`,
   so Cloudflare serves them at `/about` without a trailing slash.

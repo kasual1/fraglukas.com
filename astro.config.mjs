@@ -9,6 +9,8 @@ export default defineConfig({
   build: {
     // about.html instead of about/index.html, so Cloudflare serves /about without a trailing slash
     format: 'file',
+    // Keep in step with public/_headers.
+    assets: '_static',
   },
   // Downloaded at build time and served from our own domain, so visitors never contact a font CDN.
   fonts: [
