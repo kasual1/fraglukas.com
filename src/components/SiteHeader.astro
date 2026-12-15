@@ -59,6 +59,9 @@ const inServices = services.some((s) => s.href === current);
         </ul>
       </li>
       <li>
+        <a href="/ueber-mich" aria-current={current === '/ueber-mich' ? 'page' : undefined}>Über mich</a>
+      </li>
+      <li>
         <a href="/kontakt" aria-current={current === '/kontakt' ? 'page' : undefined}>Kontakt</a>
       </li>
     </ul>
@@ -490,7 +493,7 @@ const inServices = services.some((s) => s.href === current);
       padding: 0.625rem 0;
     }
 
-    /* Separates Kontakt from the services. */
+    /* A line between the services and each link after them. */
     .bar > li + li {
       margin-top: 0.25rem;
       padding-top: 0.25rem;
