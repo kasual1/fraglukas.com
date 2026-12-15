@@ -1,0 +1,42 @@
+---
+// TODO: this text only repeats what the rest of the site already says. Add the personal part:
+// background, years of experience, notable projects, where you work from, maybe a photo.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site';
+---
+
+<BaseLayout
+  title={`Über mich | ${site.brand}`}
+  description="Ich bin Lukas, Senior Webentwickler und Freelancer. Ich mache KI-generierte Webanwendungen produktionsreif, modernisiere Legacy Code und betreue Webanwendungen im Betrieb."
+>
+  <p class="eyebrow">Über mich</p>
+  <h1>Hallo, ich bin Lukas</h1>
+  <p class="lead">
+    Ich bin {site.role} und arbeite als Freelancer. Mein Schwerpunkt sind Webanwendungen, die im
+    Betrieb funktionieren müssen: mit echten Nutzern, echten Daten und echten Umsätzen.
+  </p>
+
+  <h2>Lebenslauf</h2>
+  <ul class="cv">
+    <li><strong>2021-2027</strong> Lead-Developer bei <span>E-Trusco</span></li>
+    <li><strong>2020-2021</strong> Freelancer bei <span>Ogulo</span></li>
+    <li><strong>2019-2020</strong> Fullstack-Entwickler bei <span>Explicatis</span></li>
+    <li>
+      <strong>2017-2019</strong> Freelancer für die <span>Uni Köln</span> am Lehrstuhl von{' '}
+      <span>Prof. Dr. Jörn Grahl</span>
+    </li>
+    <li><strong>2016-2019</strong> Master Wirtschaftsinformatik, <span>Uni Köln</span></li>
+    <li><strong>2013-2016</strong> Bachelor Wirtschaftsinformatik, <span>Uni Köln</span></li>
+  </ul>
+</BaseLayout>
+
+<style>
+  .cv strong {
+    margin-right: 0.5rem;
+  }
+
+  /* Names that stay on one line, so E-Trusco does not break at its hyphen. */
+  .cv span {
+    white-space: nowrap;
+  }
+</style>
