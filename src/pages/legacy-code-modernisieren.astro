@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactCta from '../components/ContactCta.astro';
+import { site } from '../site';
 ---
 
 <BaseLayout
-  title="Legacy Code modernisieren: Webanwendungen sanieren statt neu schreiben | Lukas Mühlenbeck"
+  title={`Legacy Code modernisieren: Webanwendungen sanieren statt neu schreiben | ${site.brand}`}
   description="Legacy Webanwendung modernisieren, technische Schulden abbauen und Bestandssysteme schrittweise sanieren, ohne Ausfall und ohne riskanten Neustart. Freelancer für Software-Sanierung und Architektur-Review."
 >
   <p class="eyebrow">Leistung · Legacy-Modernisierung</p>

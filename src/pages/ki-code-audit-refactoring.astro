@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactCta from '../components/ContactCta.astro';
+import { site } from '../site';
 ---
 
 <BaseLayout
-  title="KI-Code Audit & Refactoring: KI-Prototyp produktionsreif machen | Lukas Mühlenbeck"
+  title={`KI-Code Audit & Refactoring: KI-Prototyp produktionsreif machen | ${site.brand}`}
   description="KI-generierten Code prüfen, bereinigen und produktionsreif machen: Audit für Vibe-Coding-Projekte und MVPs aus Cursor, Lovable, Bolt oder Replit. Sicherheit, DSGVO, Tests und Architektur."
 >
   <p class="eyebrow">Leistung · KI-Code Audit</p>
