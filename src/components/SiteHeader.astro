@@ -10,7 +10,7 @@ const inServices = services.some((s) => s.href === current);
 <header class="site-header">
   <a class="brand" href="/">
     <span class="face">
-      <Image src={logo} alt="" width={72} height={72} densities={[1, 2]} loading="eager" />
+      <Image src={logo} alt="" width={65} height={65} densities={[1, 2]} loading="eager" />
       <!-- Pupils and glare. Coordinates match the 512x512 logo-face.png; adjust them if it changes. -->
       <svg viewBox="0 0 512 512" aria-hidden="true">
         <circle class="pupil" cx="186" cy="239" r="11" />
@@ -27,7 +27,20 @@ const inServices = services.some((s) => s.href === current);
     <span>fraglukas<wbr /><span class="tld">.com</span></span>
   </a>
   <nav aria-label="Hauptnavigation">
-    <ul class="bar">
+    <!-- Phones only: everything below goes behind this button. -->
+    <button
+      type="button"
+      class="toggle"
+      aria-label="Menü"
+      aria-expanded="false"
+      aria-controls="site-nav"
+    >
+      <svg viewBox="0 0 16 12" aria-hidden="true">
+        <path class="lines" d="M1 1h14M1 6h14M1 11h14"></path>
+        <path class="cross" d="M3 1l10 10M13 1L3 11"></path>
+      </svg>
+    </button>
+    <ul class="bar" id="site-nav">
       <li class="group">
         <button type="button" class:list={{ active: inServices }} aria-expanded="false" aria-controls="services-menu">
           Leistungen
@@ -45,7 +58,9 @@ const inServices = services.some((s) => s.href === current);
           }
         </ul>
       </li>
-      <li><a href="/#kontakt">Kontakt</a></li>
+      <li>
+        <a href="/kontakt" aria-current={current === '/kontakt' ? 'page' : undefined}>Kontakt</a>
+      </li>
     </ul>
   </nav>
 </header>
@@ -132,6 +147,33 @@ const inServices = services.some((s) => s.href === current);
   }
 </script>
 
+<script>
+  // Phones: the whole navigation opens from one button. On wider screens the button is hidden.
+  const toggle = document.querySelector<HTMLButtonElement>('.toggle');
+  const nav = toggle?.closest('nav');
+
+  if (toggle && nav) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      if (nav.contains(document.activeElement)) toggle.focus();
+      setOpen(false);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!nav.contains(event.target as Node)) setOpen(false);
+    });
+    // A link to the page that is already open (or to a part of it) does not load a new page.
+    nav.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
+    addEventListener('pagehide', () => setOpen(false));
+  }
+</script>
+
 <style>
   .site-header {
     display: flex;
@@ -148,7 +190,7 @@ const inServices = services.some((s) => s.href === current);
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: clamp(1.375rem, 7vw, 1.75rem);
+    font-size: 1.575rem;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1;
@@ -245,10 +287,22 @@ const inServices = services.some((s) => s.href === current);
     transform: rotate(180deg);
   }
 
+  /* 44px tall, so they are easy to tap. */
+  .bar > li > a,
+  .group > button {
+    display: inline-flex;
+    padding-block: 0.625rem;
+  }
+
+  .toggle {
+    display: none;
+  }
+
   .menu {
     position: absolute;
     z-index: 10;
-    top: calc(100% + 0.5rem);
+    /* 0.5rem below the text, which ends 0.625rem above the item's padded bottom. */
+    top: calc(100% - 0.125rem);
     left: -1rem;
     display: none;
     width: max-content;
@@ -282,7 +336,7 @@ const inServices = services.some((s) => s.href === current);
 
   .menu a {
     display: block;
-    padding: 0.5rem 1rem;
+    padding: 0.625rem 1rem;
   }
 
   nav a {
@@ -306,8 +360,141 @@ const inServices = services.some((s) => s.href === current);
   }
 
   @media (max-width: 36rem) {
+    .site-header {
+      padding-block: 0.75rem;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+    }
+
+    /* Lower than the 44px menu button, which sets the header's height (--header in HeroScene.astro). */
+    .face img {
+      width: 2.5rem;
+      height: auto;
+    }
+
+    /* Without JavaScript the links go on a second row, below the logo. */
     nav {
       flex-basis: 100%;
+    }
+  }
+
+  /* Phones with JavaScript: logo and menu button on one row; the links open below it. */
+  @media (max-width: 36rem) and (scripting: enabled) {
+    .site-header {
+      position: relative;
+      z-index: 10; /* the open menu covers the laptop and the hero text */
+      flex-wrap: nowrap;
+      column-gap: 1rem;
+    }
+
+    nav {
+      flex-basis: auto;
+    }
+
+    /* Only the icon, in a 44px square; the icon's right edge lines up with the page margin. */
+    .toggle {
+      display: inline-flex;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: -0.75rem;
+    }
+
+    .toggle svg {
+      width: 1.25rem;
+      stroke-linecap: round;
+    }
+
+    .toggle[aria-expanded='true'] svg {
+      transform: none;
+    }
+
+    .toggle .cross,
+    .toggle[aria-expanded='true'] .lines {
+      display: none;
+    }
+
+    .toggle[aria-expanded='true'] .cross {
+      display: inline;
+    }
+
+    .bar {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.25rem 1.5rem 0.75rem;
+      border-bottom: 1px solid var(--rule);
+      background: Canvas;
+      box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.08);
+      font-size: 1rem;
+      /* Closed: hidden instead of display: none, so opening and closing can be animated. */
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+
+    .toggle[aria-expanded='true'] + .bar {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* Fades in while sliding down a little; on closing it stays visible until it has faded out. */
+  @media (max-width: 36rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .bar {
+      transition:
+        opacity 0.18s ease-in,
+        translate 0.18s ease-in,
+        visibility 0s 0.18s;
+    }
+
+    .toggle[aria-expanded='true'] + .bar {
+      transition:
+        opacity 0.22s ease-out,
+        translate 0.22s ease-out,
+        visibility 0s;
+    }
+  }
+
+  @media (max-width: 36rem) and (scripting: enabled) {
+
+    /* The services are listed directly, without their own dropdown. */
+    .group > button {
+      display: none;
+    }
+
+    .menu {
+      position: static;
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .menu::before {
+      content: none;
+    }
+
+    .menu a,
+    .bar > li > a {
+      display: flex;
+      padding: 0.625rem 0;
+    }
+
+    /* Separates Kontakt from the services. */
+    .bar > li + li {
+      margin-top: 0.25rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--rule);
     }
   }
 </style>

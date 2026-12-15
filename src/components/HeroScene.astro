@@ -112,6 +112,8 @@ import SiteHeader from './SiteHeader.astro';
 <style>
   /* The lid's invisible margin gets wider than a phone while closed; clip keeps sticky working. */
   .pin {
+    /* For cqw below: its width, also where a percentage would mean something else. */
+    container-type: inline-size;
     overflow-x: clip;
   }
 
@@ -119,8 +121,11 @@ import SiteHeader from './SiteHeader.astro';
     /* Never taller than what is left of the window below the header. */
     --above: 15rem;
 
+    /* A property, so the centring on phones can use it too. */
+    --width: max(14rem, min(34rem, 100cqw - 3rem, (100svh - var(--above)) * 852 / 756));
+
     position: relative;
-    width: max(14rem, min(34rem, 100% - 3rem, (100svh - var(--above)) * 852 / 756));
+    width: var(--width);
     margin: 108px auto 0;
   }
 
@@ -167,9 +172,16 @@ import SiteHeader from './SiteHeader.astro';
 
   @media (max-width: 30rem) {
     .scene {
-      --above: 17rem;
+      --above: 16rem;
 
       margin-top: 76px;
+    }
+  }
+
+  /* With JavaScript the phone header is one row, see SiteHeader.astro. */
+  @media (max-width: 30rem) and (scripting: enabled) {
+    .scene {
+      --above: 12.75rem;
     }
   }
 
@@ -215,22 +227,36 @@ import SiteHeader from './SiteHeader.astro';
       }
     }
 
-    /* Phones: the text needs more lines, so the laptop sits lower. */
+    /*
+     * Phones: the text needs more lines, so it reaches further above the laptop. Text and closed
+     * laptop together sit in the middle of the space below the header, but at least 166px down.
+     */
     @media (max-width: 36rem) {
       .scene {
-        --above: 22.625rem;
+        --above: 18.375rem;
+        /* How far the text starts above the laptop's box. */
+        --intro: 7.375rem;
+        /* The phone header's height: its padding plus the 44px menu button, see SiteHeader.astro. */
+        --header: 4.25rem;
 
-        margin-top: 166px;
+        /* Where the laptop alone (852x756) is in the middle of the space below the header. */
+        --centred: calc((100svh - var(--header) - var(--width) * 756 / 852) / 2);
+        /* At the start the text above it is included, so the laptop sits lower. */
+        --start: max(166px, var(--centred) + var(--intro) / 2);
+
+        margin-top: var(--start);
+        /* Moves up to the middle while the text fades out (see .intro: --closed 0.95 to 0.7). */
+        translate: 0 calc((var(--centred) - var(--start)) * clamp(0, (0.95 - var(--closed)) * 4, 1));
       }
 
       .intro {
-        top: -7.375rem;
+        top: calc(var(--intro) * -1);
       }
     }
 
     @media (max-width: 36rem) and (max-height: 40rem) {
-      .intro {
-        top: -8rem;
+      .scene {
+        --intro: 8rem;
       }
     }
   }
