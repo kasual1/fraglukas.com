@@ -2,9 +2,10 @@
 // Also needed for missing files: without this page, Cloudflare answers them with the home page and
 // status 200, and that answer can then be cached in place of a picture or a font.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site';
 ---
 
-<BaseLayout title="Seite nicht gefunden | fraglukas.com" description="Diese Seite gibt es nicht.">
+<BaseLayout title={`Seite nicht gefunden | ${site.brand}`} description="Diese Seite gibt es nicht.">
   <h1>Seite nicht gefunden</h1>
   <p class="lead">Diese Seite gibt es nicht oder nicht mehr.</p>
   <p><a class="button" href="/">Zur Startseite</a></p>

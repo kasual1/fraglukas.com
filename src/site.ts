@@ -1,6 +1,8 @@
 // Site-wide facts used by several pages. Change them here, not in the pages.
 export const site = {
   name: 'Lukas Mühlenbeck',
+  // How the site calls itself, for example at the end of every page title.
+  brand: 'Frag Lukas',
   role: 'Senior Webentwickler',
   // TODO: replace with the real contact address before going live.
   email: 'kontakt@fraglukas.com',
