@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactCta from '../components/ContactCta.astro';
+import HeroScene from '../components/HeroScene.astro';
 import { site, services } from '../site';
 ---
 
@@ -8,15 +9,9 @@ import { site, services } from '../site';
   title={`${site.name} – ${site.role} für KI-Code Audit, Legacy-Modernisierung & Wartung`}
   description="Senior Webentwickler (Freelancer) für Webanwendungen, die im Betrieb funktionieren müssen: KI-generierten Code prüfen und produktionsreif machen, Legacy Code modernisieren, Wartung und technisches SEO."
 >
-  <p class="eyebrow">{site.name} · {site.role} · Freelancer</p>
-  <h1>Ich mache Webanwendungen produktionsreif, auch die, die eine KI geschrieben hat.</h1>
-  <p class="lead">
-    Ein Prototyp ist mit KI-Werkzeugen heute in Tagen gebaut. Ihn sicher, wartbar und
-    DSGVO-konform zu betreiben, ist eine andere Aufgabe. Dafür holen Sie mich dazu: für das Audit,
-    die Sanierung und die laufende Betreuung danach.
-  </p>
+  <HeroScene slot="hero" />
 
-  <h2>Leistungen</h2>
+  <h2 id="leistungen">Leistungen</h2>
   <ul class="services">
     {
       services.map((s) => (
@@ -63,17 +58,14 @@ import { site, services } from '../site';
     </li>
   </ol>
 
-  <h2>Aus dem Blog</h2>
-  <p>
-    <a href="/blog/vibe-coding-technische-schulden"
-      >Vibe Coding und technische Schulden: Warum KI-generierter Code im Betrieb teuer wird</a
-    >
-  </p>
-
   <ContactCta />
 </BaseLayout>
 
 <style>
+  #leistungen {
+    scroll-margin-top: 2rem;
+  }
+
   .services {
     padding: 0;
     list-style: none;

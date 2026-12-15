@@ -1,0 +1,351 @@
+---
+// Laptop whose screen shows a "rescue program". Purely decorative.
+// --closed (0 = open, 1 = closed) turns the lid around its hinge; HeroScene.astro drives it and
+// the terminal's timeline while scrolling. On its own, the laptop is open and the program done.
+// All parts share the coordinates of the original 852x756 drawing. The terminal SVG sits behind
+// laptop-lid.png, which has a transparent screen.
+import { Image } from 'astro:assets';
+import base from '../assets/laptop-base.png';
+import cover from '../assets/laptop-cover-sticker.png';
+import lid from '../assets/laptop-lid.png';
+
+const left = 168;
+const right = 684;
+const char = 9.6; // width of one character at font-size 16
+
+const command = 'rettung ./mein-projekt';
+const steps = [
+  { label: 'Code untersuchen', result: 'fertig' },
+  { label: 'Offene API-Schlüssel sperren', result: '3 gesperrt' },
+  { label: 'Geschäftslogik schützen', result: 'intakt' },
+  { label: 'Tests ergänzen', result: '42 grün' },
+];
+
+// Timeline in milliseconds. Elements are visible from data-from until data-until (or the end).
+const typed = (i: number) => 600 + i * 60;
+const started = typed(command.length) + 400;
+const step = (i: number) => started + 900 + i * 1100;
+const done = step(steps.length) + 200;
+
+// The cross as pixels on a 6x6 grid.
+const pixels = Array.from({ length: 36 }, (_, i) => ({ x: i % 6, y: Math.floor(i / 6) })).filter(
+  ({ x, y }) => (x > 1 && x < 4) || (y > 1 && y < 4),
+);
+
+const image = {
+  alt: '',
+  widths: [360, 544, base.width],
+  sizes: '(max-width: 37rem) calc(100vw - 3rem), 34rem',
+  loading: 'eager' as const,
+};
+// The lid's outline. Along its sides runs a band that gives the lid its thickness.
+const outline = [
+  [117, 438], [117, 420], [115, 300], [113, 200], [111.5, 60], [111.5, 22], [112.6, 14.5], [116, 8.5],
+  [121, 4.2], [128, 2.5], [723, 2.5], [730.5, 4.2], [735.5, 8.5], [738.5, 14.5], [739.5, 22],
+  [739.5, 60], [738, 200], [735, 300], [734, 420], [734, 438], [117, 438],
+];
+const band = outline.slice(1).map(([x, y], i) => {
+  const [fromX, fromY] = outline[i];
+  const length = Math.hypot(x - fromX, y - fromY) + 0.6; // a little overlap, so no seams show
+  const angle = Math.atan2(y - fromY, x - fromX);
+  const cqw = (units: number) => `${(units / 8.52).toFixed(3)}cqw`;
+  return `left: ${cqw(fromX)}; top: ${cqw(fromY)}; width: ${cqw(length)}; --turn: ${angle.toFixed(4)}rad; --lit: ${Math.round(Math.cos(angle) ** 2 * 100)}%`;
+});
+// The lid comes closer to the viewer while closed and is then 1.36 times as wide.
+const closer = {
+  ...image,
+  widths: [490, 740, 1075],
+  sizes: '(max-width: 37rem) calc(136vw - 4rem), 46.25rem',
+};
+---
+
+<div class="laptop" aria-hidden="true">
+  <Image class="base" src={base} {...image} />
+  <div class="stage">
+    {/*
+      The lid in three layers that turn together: edge, screen side, outside. In a single layer,
+      browsers cut the surfaces where their planes cross, and stray pixels show at the cuts.
+    */}
+    <div class="lid">
+      {
+        ['rim', 'rim outer'].map((name) => (
+          <svg class={name} viewBox="0 0 852 446">
+            <polygon points={outline.join(' ')} />
+          </svg>
+        ))
+      }
+      {band.map((style) => <div class="band" style={style} />)}
+    </div>
+    <div class="lid">
+      <div class="front">
+        <svg viewBox="0 0 852 446" data-duration={done + 600}>
+          <rect x="136" y="46" width="580" height="342" fill="#14161a"></rect>
+
+          <text class="dim" x={left} y="87">$</text>
+          <text y="87">
+            {[...command].map((c, i) => <tspan x={left + (i + 2) * char} data-from={typed(i)}>{c}</tspan>)}
+          </text>
+
+          <g data-from={started}>
+            <g class="cross">
+              {pixels.map(({ x, y }) => <rect x={left + x * 9} y={104 + y * 9} width="8" height="8" />)}
+            </g>
+            <text class="name" x="238" y="127">rettung 1.0</text>
+            <text class="dim small" x="238" y="148">Erste Hilfe für Webanwendungen</text>
+          </g>
+
+          {
+            steps.map(({ label, result }, i) => (
+              <g data-from={step(i)}>
+                <text x={left} y={188 + i * 22}>{label}</text>
+                <text class="dim end" x={right} y={188 + i * 22} data-from={step(i)} data-until={step(i) + 800}>läuft…</text>
+                <text class="good end" x={right} y={188 + i * 22} data-from={step(i) + 800}>{result}</text>
+              </g>
+            ))
+          }
+
+          <text class="good strong" x={left} y="286" data-from={done}>Patient stabil. Bereit für Produktion.</text>
+          <g data-from={done + 500}>
+            <text class="dim" x={left} y="312">$</text>
+            <rect class="cursor" x={left + 2 * char} y="299" width="9" height="16"></rect>
+          </g>
+        </svg>
+        <Image src={lid} {...image} />
+      </div>
+    </div>
+    <div class="lid">
+      {/* Outside of the lid, seen from straight above: hinge at the top, front edge at the bottom. */}
+      <Image class="cover" src={cover} {...closer} widths={[490, 740, 1110, cover.width]} />
+    </div>
+  </div>
+  {/* The hinges again, in front of the lid. */}
+  <Image class="base hinges" src={base} {...image} />
+</div>
+
+<style>
+  .laptop {
+    /* Length units below: 1cqw = 8.52 units of the drawing. */
+    container-type: inline-size;
+    position: relative;
+  }
+
+  .base {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .hinges {
+    position: absolute;
+    inset: 0;
+    /* Two rectangles, joined by a line without height. */
+    clip-path: polygon(
+      18.9% 55.6%, 25% 55.6%, 25% 59.4%, 74.9% 59.4%, 74.9% 55.6%,
+      81% 55.6%, 81% 59.4%, 18.9% 59.4%
+    );
+  }
+
+  /*
+   * The perspective is calculated from the drawing: turned by 90 degrees, the lid (440 high,
+   * hinge at y 440) has to end exactly at the front edge of the base (y 706, 1.36 times as wide).
+   */
+  .stage {
+    position: absolute;
+    inset: 0;
+    perspective: 195cqw;
+    perspective-origin: 50% -35.1cqw;
+  }
+
+  /* Closes the gap at the hinge while the lid is turning. */
+  .stage::before {
+    content: '';
+    position: absolute;
+    top: 57.4%;
+    left: 14.2%;
+    width: 71.4%;
+    height: 1.5%;
+    background: #050506;
+  }
+
+  .lid {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 852 / 446;
+    transform-origin: 50% 98.65%;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--closed, 0) * -90deg));
+  }
+
+  .front,
+  .cover {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  .lid {
+    /* 14 units; runs out at the end of the opening, or it would stick out behind the open lid. */
+    --thickness: calc(1.64cqw * min(1, var(--closed, 0) * 5));
+  }
+
+  /* In shadow at a flat angle, like the cover. */
+  .front {
+    opacity: clamp(0, (0.725 - var(--closed, 0)) * 12, 1);
+  }
+
+  /* Black outlines directly behind both pictures. */
+  .rim {
+    fill: #050506;
+    transform: translateZ(-0.02cqw);
+  }
+
+  .outer {
+    transform: translateZ(calc(var(--thickness) * -1));
+  }
+
+  /* The more a part faces the viewer, the lighter it is, which makes the corners look round. */
+  .band {
+    --side: color-mix(in srgb, #25272c var(--lit), #050506);
+
+    position: absolute;
+    height: var(--thickness);
+    background: linear-gradient(#050506 16%, var(--side) 17% 83%, #050506 84%);
+    transform-origin: 0 0;
+    transform: rotate(var(--turn)) rotateX(-90deg);
+  }
+
+  .cover {
+    width: 100%;
+    height: 100%;
+    /* The same round corners as the layers below. */
+    /* In shadow at a flat angle, where the picture would be squashed into white dashes. */
+    opacity: clamp(0, (var(--closed, 0) - 0.745) * 14, 1);
+    clip-path: inset(0 12.9% 0.5% 12.8% round 0 0 2cqw 2cqw);
+    transform: translateZ(calc(var(--thickness) * -1 - 0.04cqw)) rotateX(180deg);
+  }
+
+  /* Light from the screen: a halo behind the laptop ... */
+  .laptop::before,
+  .laptop::after {
+    --light: 222 227 232;
+    --strength: 1;
+
+    content: '';
+    position: absolute;
+    opacity: var(--strength);
+    /* The light only appears once the screen faces the viewer. */
+    filter: opacity(clamp(0, 1 - var(--closed, 0) * 2, 1));
+    pointer-events: none;
+  }
+
+  .laptop::before {
+    /* Darker than the light itself, or it would be invisible on a white page. */
+    --light: 196 204 213;
+    --strength: 0.5;
+
+    inset: -16% -6% 28%;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--light)) 40%,
+      rgb(var(--light) / 0.45) 66%,
+      rgb(var(--light) / 0.12) 85%,
+      transparent
+    );
+  }
+
+  /* The same light looks much stronger on a dark page. */
+  @media (prefers-color-scheme: dark) {
+    .laptop::before {
+      --light: 222 227 232;
+      --strength: 0.24;
+    }
+  }
+
+  /* ... and an overlay that brightens the bezel and spills onto the keyboard. */
+  .laptop::after {
+    inset: 0;
+    background:
+      radial-gradient(50% 42% at 50% 29%, rgb(var(--light) / 0.16) 40%, transparent),
+      radial-gradient(38% 20% at 50% 68%, rgb(var(--light) / 0.2), transparent);
+    mix-blend-mode: screen;
+  }
+
+  .front img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-size: 16px;
+    fill: #e9e9e6;
+  }
+
+  .cross {
+    fill: #e5342b;
+  }
+
+  .name {
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .small {
+    font-size: 14.5px;
+  }
+
+  .dim {
+    fill: #9a9ca3;
+  }
+
+  .good {
+    fill: #86d492;
+  }
+
+  .strong {
+    font-weight: 700;
+  }
+
+  .end {
+    text-anchor: end;
+  }
+
+  /* Final state without animation: the "läuft…" labels have been replaced by results. */
+  [data-until] {
+    visibility: hidden;
+  }
+
+  .cursor {
+    fill: #e9e9e6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .laptop::before,
+    .laptop::after {
+      animation: breathe 4s ease-in-out infinite alternate;
+    }
+
+    .cursor {
+      animation: blink 1.1s step-end infinite;
+    }
+  }
+
+  /* The screen light slowly dims and brightens. */
+  @keyframes breathe {
+    to {
+      opacity: calc(var(--strength) * 0.65);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

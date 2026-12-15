@@ -1,6 +1,6 @@
 /*
  * Global styles: a small modern reset and site-wide defaults.
- * System font stacks only, so no font files are downloaded.
+ * All text is set in self-hosted JetBrains Mono (--font-site, see astro.config.mjs).
  */
 
 *,
@@ -12,12 +12,11 @@
 :root {
   --text: 42rem;
   --wide: 64rem;
-  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --rule: color-mix(in srgb, CanvasText 18%, transparent);
   --muted: color-mix(in srgb, CanvasText 70%, transparent);
 
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-site);
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -82,7 +81,6 @@ a {
 
 .eyebrow {
   margin-bottom: 0.5rem;
-  font-family: var(--mono);
   font-size: 0.875rem;
   color: var(--muted);
 }

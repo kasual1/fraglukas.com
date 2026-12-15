@@ -27,6 +27,6 @@ export const services = [
     nav: 'Wartung & SEO',
     title: 'Wartung, Performance & technisches SEO',
     summary:
-      'Laufende Wartung und Support für Ihre Web-App, dazu Core Web Vitals, Ladezeit und technisches SEO, damit Ihr Produkt stabil läuft und gefunden wird.',
+      'Laufende Wartung und Support für deine Web-App, dazu Core Web Vitals, Ladezeit und technisches SEO, damit dein Produkt stabil läuft und gefunden wird.',
   },
 ] as const;

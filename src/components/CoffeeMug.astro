@@ -1,0 +1,37 @@
+---
+// Coffee mug with steam. Purely decorative, no JavaScript.
+import { Image } from 'astro:assets';
+import Steam from './Steam.astro';
+import mug from '../assets/coffee-mug.png';
+---
+
+<div class="mug" aria-hidden="true">
+  <Image
+    src={mug}
+    alt=""
+    widths={[96, 164, 328]}
+    sizes="(max-width: 42rem) 26vw, 10.2rem"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <Steam />
+</div>
+
+<style>
+  .mug {
+    --coffee-top: 11%;
+    --coffee-left: 13%;
+    --coffee-width: 47%;
+    --coffee-height: 10.5%;
+    --steam-bottom: 80%;
+    --steam-left: 4%;
+
+    position: relative;
+  }
+
+  .mug img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

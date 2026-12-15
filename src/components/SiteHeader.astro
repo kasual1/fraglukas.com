@@ -1,31 +1,136 @@
 ---
 import { Image } from 'astro:assets';
 import { services } from '../site';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-face.png';
 
 const current = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
+const inServices = services.some((s) => s.href === current);
 ---
 
 <header class="site-header">
   <a class="brand" href="/">
-    <Image src={logo} alt="" width={48} height={48} densities={[1, 2]} loading="eager" />
-    <span>fraglukas<wbr />.com</span>
+    <span class="face">
+      <Image src={logo} alt="" width={72} height={72} densities={[1, 2]} loading="eager" />
+      <!-- Pupils and glare. Coordinates match the 512x512 logo-face.png; adjust them if it changes. -->
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <circle class="pupil" cx="186" cy="239" r="11" />
+        <circle class="pupil" cx="322" cy="250" r="11" />
+        <clipPath id="lenses">
+          <ellipse cx="177" cy="253" rx="56" ry="52" />
+          <ellipse cx="330" cy="267" rx="56" ry="53" />
+        </clipPath>
+        <g clip-path="url(#lenses)">
+          <path class="glare" d="M40 180h60l-50 160h-60zM116 180h20l-50 160h-20z" />
+        </g>
+      </svg>
+    </span>
+    <span>fraglukas<wbr /><span class="tld">.com</span></span>
   </a>
   <nav aria-label="Hauptnavigation">
-    <ul>
-      {
-        services.map((s) => (
-          <li>
-            <a href={s.href} aria-current={current === s.href ? 'page' : undefined}>
-              {s.nav}
-            </a>
-          </li>
-        ))
-      }
+    <ul class="bar">
+      <li class="group">
+        <button type="button" class:list={{ active: inServices }} aria-expanded="false" aria-controls="services-menu">
+          Leistungen
+          <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"></path></svg>
+        </button>
+        <ul class="menu" id="services-menu">
+          {
+            services.map((s) => (
+              <li>
+                <a href={s.href} aria-current={current === s.href ? 'page' : undefined}>
+                  {s.nav}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </li>
       <li><a href="/#kontakt">Kontakt</a></li>
     </ul>
   </nav>
 </header>
+
+<script>
+  // The pupils look at the cursor. Distances are in the SVG's 512x512 units, except `full`.
+  const reach = { x: 22, y: 10 }; // how far a pupil can move inside the white of the eye
+  const full = 120; // cursor distance in CSS pixels at which the pupil is fully turned
+
+  const pupils = [...document.querySelectorAll<SVGCircleElement>('.pupil')];
+  const svg = pupils[0]?.ownerSVGElement;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let cursor = { x: 0, y: 0 };
+  let frame = 0;
+
+  function look() {
+    frame = 0;
+    if (!svg) return;
+    const box = svg.getBoundingClientRect();
+    const scale = box.width / 512;
+    for (const pupil of pupils) {
+      const dx = cursor.x - (box.left + pupil.cx.baseVal.value * scale);
+      const dy = cursor.y - (box.top + pupil.cy.baseVal.value * scale);
+      const distance = Math.max(Math.hypot(dx, dy), full);
+      pupil.style.transform = `translate(${(dx / distance) * reach.x}px, ${(dy / distance) * reach.y}px)`;
+    }
+  }
+
+  document.addEventListener('pointermove', (event) => {
+    if (reducedMotion.matches) return;
+    cursor = { x: event.clientX, y: event.clientY };
+    frame ||= requestAnimationFrame(look);
+  });
+
+  // Look straight ahead again when the cursor leaves the page.
+  document.documentElement.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    for (const pupil of pupils) pupil.style.transform = '';
+  });
+
+  // A class instead of :hover, so a sweep that has started always finishes.
+  const face = document.querySelector('.face');
+  face?.addEventListener('pointerenter', () => face.classList.add('sweep'));
+  face?.addEventListener('animationend', () => face.classList.remove('sweep'));
+</script>
+
+<script>
+  // The services menu: opens on hover, and on click or tap for keyboards and touch screens.
+  const group = document.querySelector<HTMLElement>('.group');
+  const button = group?.querySelector('button');
+
+  if (group && button) {
+    const canHover = matchMedia('(hover: hover)');
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+
+    group.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') setOpen(true);
+    });
+    group.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') setOpen(false);
+    });
+
+    // With a mouse, hovering has already opened the menu, so a click must not close it again.
+    // `detail` is 0 when the click comes from the keyboard.
+    button.addEventListener('click', (event) => {
+      setOpen(event.detail > 0 && canHover.matches ? true : !isOpen());
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      if (group.contains(document.activeElement)) button.focus();
+      setOpen(false);
+    });
+    group.addEventListener('focusout', (event) => {
+      if (!group.contains(event.relatedTarget as Node | null)) setOpen(false);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!group.contains(event.target as Node)) setOpen(false);
+    });
+    // Otherwise the menu would still be open after going back to this page.
+    addEventListener('pagehide', () => setOpen(false));
+  }
+</script>
 
 <style>
   .site-header {
@@ -42,9 +147,11 @@ const current = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    font-family: var(--mono);
-    font-weight: 600;
+    gap: 0.25rem;
+    font-size: clamp(1.375rem, 7vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
     text-decoration: none;
     color: inherit;
   }
@@ -53,18 +160,129 @@ const current = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
     margin-top: 0;
   }
 
-  .brand img {
+  .tld {
+    font-weight: 300;
+  }
+
+  .face {
+    position: relative;
     flex: none;
   }
 
-  ul {
+  .face img {
+    display: block;
+  }
+
+  .face svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pupil {
+    fill: #737378;
+    transition: transform 0.12s ease-out;
+  }
+
+  /* Parked left of the lenses, so nothing shows until the image is hovered. */
+  .glare {
+    fill: #fff;
+    opacity: 0.95;
+    transform: translateX(-20px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .face.sweep .glare {
+      animation: glare 0.6s linear;
+    }
+
+    button svg {
+      transition: transform 0.2s ease-out;
+    }
+  }
+
+  @keyframes glare {
+    to {
+      transform: translateX(400px);
+    }
+  }
+
+  .bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    gap: 0.25rem 1.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
     font-size: 0.9375rem;
+  }
+
+  .group {
+    position: relative;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  button svg {
+    width: 0.625rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  button[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 0.5rem);
+    left: -1rem;
+    display: none;
+    width: max-content;
+    margin: 0;
+    padding: 0.5rem 0;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: Canvas;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12);
+    list-style: none;
+  }
+
+  /* Bridges the gap to the button, so the menu stays open on the way down. */
+  .menu::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem 0 auto;
+    height: 0.625rem;
+  }
+
+  button[aria-expanded='true'] + .menu {
+    display: block;
+  }
+
+  @media (scripting: none) {
+    .group:hover .menu,
+    .group:focus-within .menu {
+      display: block;
+    }
+  }
+
+  .menu a {
+    display: block;
+    padding: 0.5rem 1rem;
   }
 
   nav a {
@@ -73,8 +291,23 @@ const current = Astro.url.pathname.replace(/(?:\/index)?\.html$/, '') || '/';
   }
 
   nav a:hover,
-  nav a[aria-current='page'] {
+  nav a[aria-current='page'],
+  button.active {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+
+  /* Next to the logo the menu opens to the left, below it (phones) to the right. */
+  @media (min-width: 36rem) {
+    .menu {
+      right: -1rem;
+      left: auto;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    nav {
+      flex-basis: 100%;
+    }
   }
 </style>
