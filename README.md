@@ -28,7 +28,8 @@ All commands are run from the root of the project:
 ├── public/              # Static files served as-is (favicon, images, ...)
 │   ├── _headers         # Cloudflare response headers (caching)
 │   ├── favicon.ico      # Fallback for browsers without SVG favicons
-│   └── favicon.svg
+│   ├── favicon.svg
+│   └── robots.txt       # Lets all crawlers index the whole site
 ├── src/
 │   ├── layouts/         # Page shells: <html>, <head>, metadata
 │   │   └── BaseLayout.astro
