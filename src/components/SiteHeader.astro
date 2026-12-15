@@ -27,7 +27,15 @@ const inServices = services.some((s) => s.href === current);
     <span>fraglukas<wbr /><span class="tld">.com</span></span>
   </a>
   <nav aria-label="Hauptnavigation">
-    <ul class="bar">
+    <!-- Phones only: everything below goes behind this button. -->
+    <button type="button" class="toggle" aria-expanded="false" aria-controls="site-nav">
+      Menü
+      <svg viewBox="0 0 16 12" aria-hidden="true">
+        <path class="lines" d="M1 1h14M1 6h14M1 11h14"></path>
+        <path class="cross" d="M3 1l10 10M13 1L3 11"></path>
+      </svg>
+    </button>
+    <ul class="bar" id="site-nav">
       <li class="group">
         <button type="button" class:list={{ active: inServices }} aria-expanded="false" aria-controls="services-menu">
           Leistungen
@@ -128,6 +136,33 @@ const inServices = services.some((s) => s.href === current);
       if (!group.contains(event.target as Node)) setOpen(false);
     });
     // Otherwise the menu would still be open after going back to this page.
+    addEventListener('pagehide', () => setOpen(false));
+  }
+</script>
+
+<script>
+  // Phones: the whole navigation opens from one button. On wider screens the button is hidden.
+  const toggle = document.querySelector<HTMLButtonElement>('.toggle');
+  const nav = toggle?.closest('nav');
+
+  if (toggle && nav) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      if (nav.contains(document.activeElement)) toggle.focus();
+      setOpen(false);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!nav.contains(event.target as Node)) setOpen(false);
+    });
+    // A link to a part of the same page (Kontakt on the home page) does not load a new page.
+    nav.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
     addEventListener('pagehide', () => setOpen(false));
   }
 </script>
@@ -245,10 +280,22 @@ const inServices = services.some((s) => s.href === current);
     transform: rotate(180deg);
   }
 
+  /* 44px tall, so they are easy to tap. */
+  .bar > li > a,
+  .group > button {
+    display: inline-flex;
+    padding-block: 0.625rem;
+  }
+
+  .toggle {
+    display: none;
+  }
+
   .menu {
     position: absolute;
     z-index: 10;
-    top: calc(100% + 0.5rem);
+    /* 0.5rem below the text, which ends 0.625rem above the item's padded bottom. */
+    top: calc(100% - 0.125rem);
     left: -1rem;
     display: none;
     width: max-content;
@@ -282,7 +329,7 @@ const inServices = services.some((s) => s.href === current);
 
   .menu a {
     display: block;
-    padding: 0.5rem 1rem;
+    padding: 0.625rem 1rem;
   }
 
   nav a {
@@ -306,8 +353,112 @@ const inServices = services.some((s) => s.href === current);
   }
 
   @media (max-width: 36rem) {
+    .site-header {
+      padding-block: 0.75rem;
+    }
+
+    .brand {
+      font-size: clamp(1.125rem, 5.4vw, 1.75rem);
+    }
+
+    .face img {
+      width: clamp(2.75rem, 14vw, 3.25rem);
+      height: auto;
+    }
+
+    /* Without JavaScript the links go on a second row, below the logo. */
     nav {
       flex-basis: 100%;
+    }
+  }
+
+  /* Phones with JavaScript: logo and menu button on one row; the links open below it. */
+  @media (max-width: 36rem) and (scripting: enabled) {
+    .site-header {
+      position: relative;
+      z-index: 10; /* the open menu covers the laptop and the hero text */
+      flex-wrap: nowrap;
+      column-gap: 1rem;
+    }
+
+    nav {
+      flex-basis: auto;
+    }
+
+    .toggle {
+      display: inline-flex;
+      gap: 0.5rem;
+      padding-block: 0.625rem;
+      font-size: 0.9375rem;
+    }
+
+    .toggle svg {
+      width: 1rem;
+      stroke-linecap: round;
+    }
+
+    .toggle[aria-expanded='true'] svg {
+      transform: none;
+    }
+
+    .toggle .cross,
+    .toggle[aria-expanded='true'] .lines {
+      display: none;
+    }
+
+    .toggle[aria-expanded='true'] .cross {
+      display: inline;
+    }
+
+    .bar {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.25rem 1.5rem 0.75rem;
+      border-bottom: 1px solid var(--rule);
+      background: Canvas;
+      box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.08);
+      font-size: 1rem;
+    }
+
+    .toggle[aria-expanded='true'] + .bar {
+      display: flex;
+    }
+
+    /* The services are listed directly, without their own dropdown. */
+    .group > button {
+      display: none;
+    }
+
+    .menu {
+      position: static;
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .menu::before {
+      content: none;
+    }
+
+    .menu a,
+    .bar > li > a {
+      display: flex;
+      padding: 0.625rem 0;
+    }
+
+    /* Separates Kontakt from the services. */
+    .bar > li + li {
+      margin-top: 0.25rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--rule);
     }
   }
 </style>

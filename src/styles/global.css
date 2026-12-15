@@ -107,3 +107,19 @@ dt {
 dd {
   margin: 0.25rem 0 0;
 }
+
+/* Phones: a column of about 36 characters, so less indent and a smaller lead. */
+@media (max-width: 36rem) {
+  h2 {
+    margin-top: 2.25rem;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+  }
+
+  .lead {
+    font-size: 1.0625rem;
+  }
+}

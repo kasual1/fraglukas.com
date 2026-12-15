@@ -60,6 +60,26 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
     margin-bottom: 0;
   }
 
+  /* The card starts with its heading; the usual space above an h2 is for the page's flow. */
+  .cta h2 {
+    margin-top: 0;
+  }
+
+  /*
+   * Narrow windows: the mug (0.726 of its width above the card's bottom edge) only reaches the
+   * row with the button, so the text above can use the full width. From about 33rem it would
+   * reach the text.
+   */
+  @media (max-width: 30rem) {
+    .cta {
+      --padding: 1.25rem;
+    }
+
+    .cta p:not(:last-of-type) {
+      padding-right: 0;
+    }
+  }
+
   .mug {
     position: absolute;
     bottom: calc(-0.251 * var(--mug));
