@@ -1,30 +1,85 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from '../components/ContactCta.astro';
+import HeroScene from '../components/HeroScene.astro';
+import { site, services } from '../site';
 ---
 
 <BaseLayout
-  title="lukasmuehlenbeck.dev"
-  description="A website about web development."
+  title={`${site.name} – ${site.role} für KI-Code Audit, Legacy-Modernisierung & Wartung`}
+  description="Senior Webentwickler (Freelancer) für Webanwendungen, die im Betrieb funktionieren müssen: KI-generierten Code prüfen und produktionsreif machen, Legacy Code modernisieren, Wartung und technisches SEO."
 >
-  <main>
-    <h1>lukasmuehlenbeck<wbr />.dev</h1>
-  </main>
+  <HeroScene slot="hero" />
+
+  <h2 id="leistungen">Leistungen</h2>
+  <ul class="services">
+    {
+      services.map((s) => (
+        <li>
+          <h3>
+            <a href={s.href}>{s.title}</a>
+          </h3>
+          <p>{s.summary}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Für wen</h2>
+  <ul>
+    <li>
+      <strong>Gründer und Produktteams</strong>, deren MVP mit Cursor, Lovable, Bolt, Replit oder
+      ähnlichen Werkzeugen entstanden ist und jetzt echte Nutzer, echte Daten und echte Umsätze
+      tragen soll.
+    </li>
+    <li>
+      <strong>Mittelständische Unternehmen</strong> mit gewachsenen Webanwendungen, die niemand mehr
+      gern anfasst, die aber weiterlaufen und weiterentwickelt werden müssen.
+    </li>
+    <li>
+      <strong>Agenturen</strong>, die ein bestehendes Projekt übernommen haben oder Verstärkung für
+      Code-Reviews, Architekturfragen und Sanierungen brauchen.
+    </li>
+  </ul>
+
+  <h2>Wie ich arbeite</h2>
+  <ol>
+    <li>
+      <strong>Erst verstehen, dann ändern.</strong> Am Anfang steht eine Bestandsaufnahme mit
+      schriftlichem Ergebnis: Was ist kritisch, was kann warten, was kostet was.
+    </li>
+    <li>
+      <strong>Schrittweise statt Neuschreiben.</strong> Die Anwendung bleibt in Betrieb, während sie
+      besser wird. Tests sichern das bestehende Verhalten ab, bevor ich es verändere.
+    </li>
+    <li>
+      <strong>KI als Werkzeug, nicht als Ausrede.</strong> Ich nutze KI-Assistenten selbst. Der
+      Unterschied ist, dass jede Zeile, die in Produktion geht, geprüft und verstanden ist.
+    </li>
+  </ol>
+
+  <ContactCta />
 </BaseLayout>
 
 <style>
-  main {
-    display: grid;
-    place-items: center;
-    min-height: 100dvh;
-    padding: 1.5rem;
+  #leistungen {
+    scroll-margin-top: 2rem;
   }
 
-  h1 {
-    font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(1rem, 4vw + 0.5rem, 2.5rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    text-align: center;
-    overflow-wrap: anywhere;
+  .services {
+    padding: 0;
+    list-style: none;
+  }
+
+  .services li + li {
+    margin-top: 0;
+  }
+
+  .services h3 {
+    margin-top: 1.5rem;
+  }
+
+  .services p {
+    margin-top: 0.375rem;
   }
 </style>

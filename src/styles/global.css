@@ -1,6 +1,6 @@
 /*
  * Global styles: a small modern reset and site-wide defaults.
- * System font stacks only, so no font files are downloaded.
+ * All text is set in self-hosted JetBrains Mono (--font-site, see astro.config.mjs).
  */
 
 *,
@@ -10,9 +10,14 @@
 }
 
 :root {
+  --text: 42rem;
+  --wide: 64rem;
+  --rule: color-mix(in srgb, CanvasText 18%, transparent);
+  --muted: color-mix(in srgb, CanvasText 70%, transparent);
+
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-site);
+  line-height: 1.6;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -24,10 +29,81 @@ body {
   color: CanvasText;
 }
 
+main {
+  max-width: var(--text);
+  margin-inline: auto;
+  padding: 2rem 1.5rem 0;
+}
+
 h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.15;
   text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw + 1rem, 2.75rem);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin-top: 2.75rem;
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin-top: 1.75rem;
+  font-size: 1.125rem;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 1rem 0;
+}
+
+li + li {
+  margin-top: 0.375rem;
+}
+
+a {
+  color: LinkText;
+  text-underline-offset: 0.2em;
+}
+
+.lead {
+  font-size: 1.1875rem;
+  color: var(--muted);
+}
+
+.eyebrow {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.375rem;
+  background: CanvasText;
+  color: Canvas;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  opacity: 0.85;
+}
+
+dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+dd {
+  margin: 0.25rem 0 0;
 }

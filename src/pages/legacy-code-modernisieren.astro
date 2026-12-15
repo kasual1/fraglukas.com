@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from '../components/ContactCta.astro';
+---
+
+<BaseLayout
+  title="Legacy Code modernisieren: Webanwendungen sanieren statt neu schreiben | Lukas Mühlenbeck"
+  description="Legacy Webanwendung modernisieren, technische Schulden abbauen und Bestandssysteme schrittweise sanieren, ohne Ausfall und ohne riskanten Neustart. Freelancer für Software-Sanierung und Architektur-Review."
+>
+  <p class="eyebrow">Leistung · Legacy-Modernisierung</p>
+  <h1>Legacy Code modernisieren, ohne das Geschäft zu gefährden</h1>
+  <p class="lead">
+    Deine Webanwendung läuft seit Jahren und trägt wichtige Prozesse. Aber das Framework ist veraltet,
+    Updates sind ein Risiko, und die Person, die das System gebaut hat, ist nicht mehr da. Ich
+    modernisiere Bestandssysteme schrittweise, sodass sie während der Sanierung weiterlaufen.
+  </p>
+
+  <h2>Wann eine Modernisierung nötig wird</h2>
+  <ul>
+    <li>Frameworks, Bibliotheken oder die Laufzeitumgebung bekommen keine Sicherheitsupdates mehr.</li>
+    <li>Jede Änderung braucht unverhältnismäßig lange, und niemand traut sich an bestimmte Teile heran.</li>
+    <li>Neue Entwicklerinnen und Entwickler brauchen Monate, bis sie produktiv sind.</li>
+    <li>Das System lässt sich nicht an neue Schnittstellen, Anforderungen oder Lastspitzen anpassen.</li>
+    <li>Wissen über die Anwendung steckt in wenigen Köpfen statt in Code, Tests und Dokumentation.</li>
+  </ul>
+
+  <h2>Mein Vorgehen bei der Software-Sanierung</h2>
+  <h3>1. Bestandsaufnahme und Architektur-Review</h3>
+  <p>
+    Ich verschaffe mir einen Überblick über Code, Abhängigkeiten, Datenbank, Infrastruktur und
+    Deployment. Ergebnis ist eine Karte der Anwendung mit den größten Risiken und technischen
+    Schulden, priorisiert nach Geschäftswert.
+  </p>
+  <h3>2. Verhalten absichern</h3>
+  <p>
+    Bevor sich etwas ändert, halten Tests fest, was die Anwendung heute tut, auch dort, wo das
+    Verhalten nirgends dokumentiert ist. Sie sind das Sicherheitsnetz für alle weiteren Schritte.
+  </p>
+  <h3>3. Schrittweise erneuern</h3>
+  <p>
+    Statt eines großen Neustarts ersetze ich Teil für Teil: Abhängigkeiten aktualisieren, Module
+    entflechten, Schnittstellen sauber ziehen, wo sinnvoll vom Monolithen zu einer modularen Struktur.
+    Jeder Schritt geht einzeln in Produktion und lässt sich zurückrollen.
+  </p>
+  <h3>4. Übergabe</h3>
+  <p>
+    Dokumentation, ein nachvollziehbares Deployment und eine Codebasis, an der dein Team oder ein
+    künftiger Dienstleister ohne Angst weiterarbeiten kann.
+  </p>
+
+  <h2>Warum nicht einfach neu schreiben?</h2>
+  <p>
+    Ein kompletter Neubau verspricht einen sauberen Neuanfang, bedeutet aber in der Praxis: lange
+    Zeit ohne neue Funktionen, zwei Systeme parallel und das Risiko, jahrelang gewachsene
+    Geschäftsregeln zu verlieren. Manchmal ist ein Neubau trotzdem richtig. Das gehört zur ehrlichen
+    Bestandsaufnahme dazu, und du bekommst die Abwägung schriftlich.
+  </p>
+
+  <h2>Auch für übernommene und KI-gebaute Projekte</h2>
+  <p>
+    Legacy entsteht heute schneller als früher. Ein mit KI generierter Prototyp kann nach wenigen
+    Monaten dieselben Probleme haben wie ein zehn Jahre altes System. Wenn du ein bestehendes
+    Projekt übernommen hast und es weiterentwickeln musst, gilt dasselbe Vorgehen. Für
+    KI-generierte Codebasen siehe auch
+    <a href="/ki-code-audit-refactoring">KI-Code Audit & Refactoring</a>.
+  </p>
+
+  <ContactCta heading="Bestandssystem besprechen" subject="Anfrage Legacy-Modernisierung">
+    Beschreib kurz deine Anwendung, ihren Technologie-Stack und was dich gerade ausbremst. Ich
+    melde mich mit einer ersten Einschätzung, wie eine Modernisierung aussehen könnte.
+  </ContactCta>
+</BaseLayout>

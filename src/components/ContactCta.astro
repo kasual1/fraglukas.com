@@ -1,0 +1,83 @@
+---
+// Contact card with a steaming coffee mug at its corner. Every page ends with it.
+import { Image } from 'astro:assets';
+import Steam from './Steam.astro';
+import { site } from '../site';
+import picture from '../assets/mug.png';
+
+interface Props {
+  heading?: string;
+  subject?: string;
+}
+
+const { heading = 'Projekt besprechen', subject = 'Projektanfrage' } = Astro.props;
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+---
+
+<section class="cta" id="kontakt" aria-labelledby="kontakt-heading">
+  <h2 id="kontakt-heading">{heading}</h2>
+  <p>
+    <slot>
+      Beschreib kurz, was du hast und wo es hakt. Du bekommst eine ehrliche Einschätzung, ob und wie
+      ich helfen kann, auch wenn die Antwort „Das brauchst du nicht“ lautet.
+    </slot>
+  </p>
+  <p><a class="button" href={mailto}>E-Mail schreiben</a></p>
+  <div class="mug">
+    <Image src={picture} alt="" width={140} densities={[1, 2]} />
+    <Steam />
+  </div>
+</section>
+
+<style>
+  /*
+   * The mug is tied to the bottom right corner of the card. All distances depend on its size, so
+   * it is always in the same spot. When the window has no room for it next to the card, the card
+   * gets narrower.
+   */
+  .cta {
+    --padding: 1.5rem;
+    --mug: clamp(3.25rem, 33vw - 3.65rem, 8.72rem);
+    /* The part of the mug that is inside the card. */
+    --inside: calc(0.574 * var(--mug));
+    /* Free space between the text column and the edge of the window, see `main` in global.css. */
+    --free: calc(1.5rem + max(0px, (100vw - var(--text)) / 2));
+
+    position: relative;
+    margin-top: 3rem;
+    margin-right: max(0px, var(--mug) - var(--inside) + 0.75rem - var(--free));
+    padding: var(--padding);
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+  }
+
+  /* Keeps the text clear of the mug. */
+  .cta p {
+    padding-right: max(0px, var(--inside) + 0.5rem - var(--padding));
+  }
+
+  .cta p:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .mug {
+    position: absolute;
+    bottom: calc(-0.251 * var(--mug));
+    left: calc(100% - var(--inside));
+    width: var(--mug);
+
+    /* Where the coffee is in mug.png, see Steam.astro. */
+    --coffee-top: 9.5%;
+    --coffee-left: 12%;
+    --coffee-width: 47.5%;
+    --coffee-height: 8%;
+    --steam-bottom: 84%;
+    --steam-left: 3.2%;
+  }
+
+  .mug img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

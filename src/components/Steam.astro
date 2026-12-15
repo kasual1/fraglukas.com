@@ -1,0 +1,102 @@
+---
+// Steam made of soft CSS puffs for a picture of a mug. Purely decorative, no JavaScript.
+// The parent has to be positioned. It says where the coffee is, in % of the picture:
+// --coffee-top, --coffee-left, --coffee-width, --coffee-height, and --steam-bottom, --steam-left.
+
+// Many faint, identical puffs. The golden ratio spreads their starting points evenly over
+// the opening, so the steam stays uniform: no gaps, clumps or visible pattern.
+const count = 24;
+const puffs = Array.from({ length: count }, (_, i) => ({
+  x: (((i * 0.618034) % 1) - 0.5) * 50, // % of the steam width from the centre
+  phase: i / count,
+}));
+---
+
+<div class="film" aria-hidden="true"></div>
+<div class="steam" aria-hidden="true">
+  {
+    puffs.map(({ x, phase }) => (
+      <span style={`--x:${x.toFixed(1)};--phase:${phase.toFixed(3)}`} />
+    ))
+  }
+</div>
+
+<style>
+  /* Steady pale film on the coffee. One calm layer, because single puffs would flicker here. */
+  .film {
+    position: absolute;
+    top: var(--coffee-top);
+    left: var(--coffee-left);
+    width: var(--coffee-width);
+    height: var(--coffee-height);
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.34), transparent);
+    pointer-events: none;
+    animation: hover 10s ease-in-out infinite alternate;
+  }
+
+  /* As wide as the opening, from the front edge of the coffee upwards. */
+  .steam {
+    /* Dark, slightly warm grey; each puff is so thin that it shows as light grey. */
+    --steam: rgb(80 70 61 / 0.05);
+
+    position: absolute;
+    bottom: var(--steam-bottom);
+    left: var(--steam-left);
+    width: 65%;
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  .steam span {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% + var(--x) * 1%);
+    width: 60%;
+    aspect-ratio: 1;
+    margin-left: -30%;
+    background: radial-gradient(closest-side, var(--steam), transparent);
+    opacity: 0;
+    animation: rise 9s linear calc(var(--phase) * -9s) infinite;
+  }
+
+  /* Starts flat on the liquid, fades in slowly and grows into a round puff. */
+  @keyframes rise {
+    from {
+      transform: translate(0, 42%) scale(0.5, 0.2);
+      opacity: 0;
+    }
+    28% {
+      transform: translate(calc(var(--x) * 0.25%), -8%) scale(0.85, 0.8);
+      opacity: 1;
+    }
+    to {
+      transform: translate(calc(var(--x) * 1.1%), -170%) scale(1.45);
+      opacity: 0;
+    }
+  }
+
+  @keyframes hover {
+    from {
+      transform: translateX(-5%);
+      opacity: 0.8;
+    }
+    to {
+      transform: translateX(5%);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .steam {
+      --steam: rgb(255 248 241 / 0.05);
+    }
+  }
+
+  /* The steam stays visible, but stands still. */
+  @media (prefers-reduced-motion: reduce) {
+    .film,
+    .steam span {
+      animation-play-state: paused;
+    }
+  }
+</style>
