@@ -1,6 +1,6 @@
-# lukasmuehlenbeck.dev
+# fraglukas.com
 
-Source for [lukasmuehlenbeck.dev](https://lukasmuehlenbeck.dev), a website about web development. It is built with [Astro](https://astro.build).
+Source for [fraglukas.com](https://fraglukas.com), the website of Lukas Mühlenbeck, a freelance senior web developer. It is built with [Astro](https://astro.build).
 
 The site is fully static. Pages ship no client-side JavaScript by default, use system fonts, and the CSS is small enough to be inlined into the HTML.
 

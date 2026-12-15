@@ -3,7 +3,7 @@ export const site = {
   name: 'Lukas Mühlenbeck',
   role: 'Senior Webentwickler',
   // TODO: replace with the real contact address before going live.
-  email: 'kontakt@lukasmuehlenbeck.dev',
+  email: 'kontakt@fraglukas.com',
 };
 
 // Service pages, in the order they appear in the navigation and on the home page.
