@@ -58,7 +58,9 @@ const inServices = services.some((s) => s.href === current);
           }
         </ul>
       </li>
-      <li><a href="/#kontakt">Kontakt</a></li>
+      <li>
+        <a href="/kontakt" aria-current={current === '/kontakt' ? 'page' : undefined}>Kontakt</a>
+      </li>
     </ul>
   </nav>
 </header>
@@ -164,7 +166,7 @@ const inServices = services.some((s) => s.href === current);
     document.addEventListener('pointerdown', (event) => {
       if (!nav.contains(event.target as Node)) setOpen(false);
     });
-    // A link to a part of the same page (Kontakt on the home page) does not load a new page.
+    // A link to the page that is already open (or to a part of it) does not load a new page.
     nav.addEventListener('click', (event) => {
       if ((event.target as Element).closest('a')) setOpen(false);
     });

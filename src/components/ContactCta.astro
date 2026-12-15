@@ -1,8 +1,8 @@
 ---
-// Contact card with a steaming coffee mug at its corner. Every page ends with it.
+// Contact card with a steaming coffee mug at its corner. Every page ends with it. Its button leads
+// to the contact form and tells it the subject, so the message says which service it is about.
 import { Image } from 'astro:assets';
 import Steam from './Steam.astro';
-import { site } from '../site';
 import picture from '../assets/mug.png';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { heading = 'Projekt besprechen', subject = 'Projektanfrage' } = Astro.props;
-const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+const form = `/kontakt?betreff=${encodeURIComponent(subject)}`;
 ---
 
 <section class="cta" id="kontakt" aria-labelledby="kontakt-heading">
@@ -22,7 +22,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
       ich helfen kann, auch wenn die Antwort „Das brauchst du nicht“ lautet.
     </slot>
   </p>
-  <p><a class="button" href={mailto}>Kontakt aufnehmen</a></p>
+  <p><a class="button" href={form}>Kontakt aufnehmen</a></p>
   <div class="mug">
     <Image src={picture} alt="" width={140} densities={[1, 2]} />
     <Steam />

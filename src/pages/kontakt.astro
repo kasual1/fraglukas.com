@@ -1,0 +1,216 @@
+---
+// Contact form. It works without JavaScript too: the browser then posts it to the email service
+// itself (or, while none is connected, hands it to the email program).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site';
+
+const endpoint = site.contactFormEndpoint;
+const mailto = `mailto:${site.email}`;
+---
+
+<BaseLayout
+  title="Kontakt: Projekt besprechen | Lukas Mühlenbeck"
+  description="Schreib mir kurz, was du hast und wo es hakt. Du bekommst eine ehrliche Einschätzung, ob und wie ich bei deiner Webanwendung helfen kann."
+>
+  <p class="eyebrow">Kontakt</p>
+  <h1>Projekt besprechen</h1>
+  <p class="lead">
+    Beschreib kurz, was du hast und wo es hakt. Du bekommst eine ehrliche Einschätzung, ob und wie
+    ich helfen kann, auch wenn die Antwort „Das brauchst du nicht“ lautet.
+  </p>
+
+  <form
+    class="contact"
+    method="post"
+    action={endpoint || mailto}
+    enctype={endpoint ? 'multipart/form-data' : 'text/plain'}
+    data-endpoint={endpoint}
+    data-mailto={mailto}
+  >
+    {/* Set from ?betreff= by the contact cards, so the message says which service it is about. */}
+    <input type="hidden" name="betreff" value="Anfrage über fraglukas.com" />
+
+    <div class="field">
+      <label for="email">Deine E-Mail-Adresse</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+    </div>
+
+    <div class="field">
+      <label for="nachricht">Deine Nachricht</label>
+      <p class="hint" id="nachricht-hint">Was ist das Produkt, womit wurde es gebaut und wo hakt es?</p>
+      <textarea
+        id="nachricht"
+        name="nachricht"
+        rows="8"
+        maxlength="5000"
+        aria-describedby="nachricht-hint"
+        required></textarea>
+    </div>
+
+    {/*
+      Spam trap: people never see this field, bots that fill in everything do. The script drops
+      such messages; the email service should drop them too when the form is sent without it.
+    */}
+    <div class="trap" aria-hidden="true">
+      <label for="website">Website</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    {/* TODO: link the Datenschutzerklärung here once it exists. */}
+    <p class="note">Ich verwende deine Angaben nur, um deine Anfrage zu beantworten.</p>
+
+    <p class="actions">
+      <button class="button" type="submit">Nachricht senden</button>
+      <span class="status" role="status"></span>
+    </p>
+  </form>
+
+  <div class="sent" tabindex="-1" hidden>
+    <h2>Danke für deine Nachricht</h2>
+    <p>Sie ist angekommen. Ich melde mich bei dir.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form.contact');
+  const sent = document.querySelector<HTMLElement>('.sent');
+  const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const status = form?.querySelector<HTMLElement>('.status');
+
+  if (form && sent && button && status) {
+    const subject = form.elements.namedItem('betreff') as HTMLInputElement;
+    const topic = new URLSearchParams(location.search).get('betreff');
+    if (topic) subject.value = topic.slice(0, 120);
+
+    const done = () => {
+      form.hidden = true;
+      sent.hidden = false;
+      sent.focus();
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+
+      // Filled in by a bot: look as if it worked, but send nothing.
+      if (data.get('website')) return done();
+
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        // No email service connected yet: the visitor's email program sends the message.
+        const body = `${data.get('nachricht')}\n\nAntwort an: ${data.get('email')}`;
+        location.href = `${form.dataset.mailto}?subject=${encodeURIComponent(String(data.get('betreff')))}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = 'Wird gesendet …';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        done();
+      } catch {
+        status.textContent = 'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.';
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    /* Field borders: stronger than --rule, so the fields are easy to find. */
+    --field: color-mix(in srgb, CanvasText 35%, transparent);
+
+    margin-top: 2.5rem;
+  }
+
+  .field + .field {
+    margin-top: 1.5rem;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+  }
+
+  .hint {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--field);
+    border-radius: 0.375rem;
+    background: Canvas;
+    color: inherit;
+    font: inherit;
+    /* At least 16px, or iPhones zoom into the field. */
+    font-size: 1rem;
+  }
+
+  textarea {
+    min-height: 10rem;
+    resize: vertical;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    border-color: CanvasText;
+    outline: 1px solid CanvasText;
+  }
+
+  .trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .note {
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .status {
+    font-size: 0.875rem;
+  }
+
+  .sent {
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+  }
+
+  .sent:focus {
+    outline: none;
+  }
+
+  .sent h2 {
+    margin-top: 0;
+  }
+
+  .sent p {
+    margin-bottom: 0;
+  }
+</style>

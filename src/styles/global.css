@@ -20,6 +20,8 @@
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* No blue flash over links and buttons when they are tapped on phones. Inherited by everything. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -85,18 +87,27 @@ a {
   color: var(--muted);
 }
 
+/* For links and <button> elements alike. */
 .button {
   display: inline-block;
   padding: 0.625rem 1.125rem;
+  border: 0;
   border-radius: 0.375rem;
   background: CanvasText;
   color: Canvas;
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .button:hover {
   opacity: 0.85;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 dt {
