@@ -45,6 +45,13 @@ All commands are run from the root of the project:
 
 Reusable UI goes in `src/components/` once it is needed. Styles that belong to a single page or component live in that file's `<style>` block, which Astro scopes automatically.
 
+## Contact form
+
+The form on `/kontakt` sends messages to [Formspree](https://formspree.io), which emails them on.
+The form address is `contactFormEndpoint` in `src/site.ts`; recipients, spam filtering and
+submission history are managed in the Formspree dashboard. A small script sends the form in the
+background; without JavaScript the browser posts it and Formspree shows its own confirmation page.
+
 ## Deploy
 
 Cloudflare, connected to this GitHub repository: build command `npm run build`, output
