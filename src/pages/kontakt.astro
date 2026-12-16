@@ -1,6 +1,7 @@
 ---
-// Contact form. It works without JavaScript too: the browser then posts it to the email service
-// itself (or, while none is connected, hands it to the email program).
+// Contact form. Messages go to Formspree (site.contactFormEndpoint), which emails them on. The script
+// sends them in the background and shows the thank-you note here. Without JavaScript the browser
+// posts the form to Formspree itself, which then shows its own confirmation page.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../site';
 
@@ -27,8 +28,11 @@ const mailto = `mailto:${site.email}`;
     data-endpoint={endpoint}
     data-mailto={mailto}
   >
-    {/* Set from ?betreff= by the contact cards, so the message says which service it is about. */}
-    <input type="hidden" name="betreff" value="Anfrage über fraglukas.com" />
+    {/*
+      Set from ?betreff= by the contact cards, so the message says which service it is about.
+      Formspree uses a field named "subject" as the subject line of the email.
+    */}
+    <input type="hidden" name="subject" value="Anfrage über fraglukas.com" />
 
     <div class="field">
       <label for="email">Deine E-Mail-Adresse</label>
@@ -49,11 +53,12 @@ const mailto = `mailto:${site.email}`;
 
     {/*
       Spam trap: people never see this field, bots that fill in everything do. The script drops
-      such messages; the email service should drop them too when the form is sent without it.
+      such messages, and Formspree ignores any message with "_gotcha" filled in, for example when a
+      bot posts the form without running the script.
     */}
     <div class="trap" aria-hidden="true">
       <label for="website">Website</label>
-      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      <input id="website" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
     </div>
 
     {/* TODO: link the Datenschutzerklärung here once it exists. */}
@@ -77,8 +82,12 @@ const mailto = `mailto:${site.email}`;
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
   const status = form?.querySelector<HTMLElement>('.status');
 
+  // How Formspree explains a message it turned down. The texts are English, so they are not shown.
+  type FormspreeAnswer = { errors?: { field?: string; code?: string; message: string }[] };
+
   if (form && sent && button && status) {
-    const subject = form.elements.namedItem('betreff') as HTMLInputElement;
+    const subject = form.elements.namedItem('subject') as HTMLInputElement;
+    const email = form.elements.namedItem('email') as HTMLInputElement;
     const topic = new URLSearchParams(location.search).get('betreff');
     if (topic) subject.value = topic.slice(0, 120);
 
@@ -88,35 +97,50 @@ const mailto = `mailto:${site.email}`;
       sent.focus();
     };
 
+    const failed = 'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.';
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const data = new FormData(form);
 
       // Filled in by a bot: look as if it worked, but send nothing.
-      if (data.get('website')) return done();
+      if (data.get('_gotcha')) return done();
 
       const endpoint = form.dataset.endpoint;
       if (!endpoint) {
         // No email service connected yet: the visitor's email program sends the message.
         const body = `${data.get('nachricht')}\n\nAntwort an: ${data.get('email')}`;
-        location.href = `${form.dataset.mailto}?subject=${encodeURIComponent(String(data.get('betreff')))}&body=${encodeURIComponent(body)}`;
+        location.href = `${form.dataset.mailto}?subject=${encodeURIComponent(String(data.get('subject')))}&body=${encodeURIComponent(body)}`;
         return;
       }
 
       button.disabled = true;
+      email.removeAttribute('aria-invalid');
       status.textContent = 'Wird gesendet …';
       try {
+        // Accept: JSON makes Formspree answer with JSON instead of sending the browser to its page.
         const response = await fetch(endpoint, {
           method: 'POST',
           body: data,
           headers: { Accept: 'application/json' },
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        done();
+        if (response.ok) return done();
+
+        const answer: FormspreeAnswer = await response.json().catch(() => ({}));
+        console.error(`Formspree turned the message down (HTTP ${response.status}):`, answer.errors);
+        // Browsers accept some addresses Formspree does not, such as "name@firma". Trying again
+        // would not help with those, so point to the field instead.
+        if (answer.errors?.some((error) => error.field === 'email')) {
+          email.setAttribute('aria-invalid', 'true');
+          email.focus();
+          status.textContent = 'Bitte prüf deine E-Mail-Adresse, damit ich dir antworten kann.';
+        } else {
+          status.textContent = failed;
+        }
       } catch {
-        status.textContent = 'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.';
-        button.disabled = false;
+        status.textContent = failed;
       }
+      button.disabled = false;
     });
   }
 </script>
@@ -165,7 +189,8 @@ const mailto = `mailto:${site.email}`;
   }
 
   input:focus-visible,
-  textarea:focus-visible {
+  textarea:focus-visible,
+  input[aria-invalid='true'] {
     border-color: CanvasText;
     outline: 1px solid CanvasText;
   }

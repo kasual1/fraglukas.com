@@ -6,10 +6,11 @@ export const site = {
   role: 'Senior Webentwickler',
   // TODO: replace with the real contact address before going live.
   email: 'kontakt@fraglukas.com',
-  // Where the contact form on /kontakt sends messages: the form address the email service gives
-  // you. The form posts its fields (email, nachricht, betreff, website) as multipart form data and
-  // expects a 2xx answer. While this is empty, the form opens the visitor's email program instead.
-  contactFormEndpoint: '',
+  // Where the contact form on /kontakt sends messages: a Formspree form (formspree.io), which emails
+  // them on. The form posts its fields as multipart form data and expects a 2xx answer. Formspree
+  // reads some names specially: email (Reply-To), subject (subject line) and _gotcha (spam trap).
+  // While this is empty, the form opens the visitor's email program instead.
+  contactFormEndpoint: 'https://formspree.io/f/xkjbzbgo',
 };
 
 // Service pages, in the order they appear in the navigation and on the home page.
