@@ -202,24 +202,47 @@ import SiteHeader from './SiteHeader.astro';
       top: 0;
     }
 
+    /*
+     * Text and closed laptop together sit in the middle of the space below the header. The box
+     * is as high as the open laptop, and the closed one leaves room in it for the text, so on
+     * most windows this centres the box itself.
+     */
+    .scene {
+      /* How far the text starts above the laptop's box. */
+      --intro: 0rem;
+      /* The desktop header's height: its padding plus the 65px logo, see SiteHeader.astro. */
+      --header: calc(2.5rem + 65px);
+      /* The text never comes closer to the header than this. */
+      --least: calc(var(--intro) + 1.5rem);
+
+      /* Where the laptop alone (852x756) is in the middle of the space below the header. */
+      --centred: calc((100svh - var(--header) - var(--width) * 756 / 852) / 2);
+      /* At the start the text above it is included, so the laptop sits lower. */
+      --start: max(var(--least), var(--centred) + var(--intro) / 2);
+
+      margin-top: var(--start);
+      /* Moves up to the middle while the text fades out (see .intro: --closed 0.95 to 0.7). */
+      translate: 0 calc((var(--centred) - var(--start)) * clamp(0, (0.95 - var(--closed)) * 4, 1));
+    }
+
     /* In the free space above the closed laptop; fades out while the lid rises into it. */
     .intro {
       position: absolute;
-      top: 0;
+      top: calc(var(--intro) * -1);
       margin: 0;
       opacity: calc((var(--closed) - 0.7) * 4);
     }
 
     /* Low windows: the laptop is smaller, so there is less space above it. */
     @media (max-height: 40rem) {
-      .intro {
-        top: -4.5rem;
+      .scene {
+        --intro: 4.5rem;
       }
     }
 
     @media (max-height: 32rem) {
-      .intro {
-        top: -1.25rem;
+      .scene {
+        --intro: 1.25rem;
       }
 
       .more {
@@ -227,30 +250,14 @@ import SiteHeader from './SiteHeader.astro';
       }
     }
 
-    /*
-     * Phones: the text needs more lines, so it reaches further above the laptop. Text and closed
-     * laptop together sit in the middle of the space below the header, but at least 166px down.
-     */
+    /* Phones: the text needs more lines, so it reaches further above the laptop. */
     @media (max-width: 36rem) {
       .scene {
         --above: 18.375rem;
-        /* How far the text starts above the laptop's box. */
         --intro: 7.375rem;
         /* The phone header's height: its padding plus the 44px menu button, see SiteHeader.astro. */
         --header: 4.25rem;
-
-        /* Where the laptop alone (852x756) is in the middle of the space below the header. */
-        --centred: calc((100svh - var(--header) - var(--width) * 756 / 852) / 2);
-        /* At the start the text above it is included, so the laptop sits lower. */
-        --start: max(166px, var(--centred) + var(--intro) / 2);
-
-        margin-top: var(--start);
-        /* Moves up to the middle while the text fades out (see .intro: --closed 0.95 to 0.7). */
-        translate: 0 calc((var(--centred) - var(--start)) * clamp(0, (0.95 - var(--closed)) * 4, 1));
-      }
-
-      .intro {
-        top: calc(var(--intro) * -1);
+        --least: 166px;
       }
     }
 
