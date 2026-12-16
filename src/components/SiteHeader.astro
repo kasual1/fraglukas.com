@@ -10,6 +10,7 @@ const inServices = services.some((s) => s.href === current);
 <header class="site-header">
   <a class="brand" href="/">
     <span class="face">
+      {/* 65px high, which sets the desktop header's height (--header in HeroScene.astro). */}
       <Image src={logo} alt="" width={65} height={65} densities={[1, 2]} loading="eager" />
       <!-- Pupils and glare. Coordinates match the 512x512 logo-face.png; adjust them if it changes. -->
       <svg viewBox="0 0 512 512" aria-hidden="true">
