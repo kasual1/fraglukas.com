@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { site } from '../site';
+---
+
+<BaseLayout
+  title={`KI-Code Audit & Refactoring: KI-Prototyp produktionsreif machen | ${site.brand}`}
+  description="KI-generierten Code prüfen, bereinigen und produktionsreif machen: Audit für Vibe-Coding-Projekte und MVPs aus Cursor, Lovable, Bolt oder Replit. Sicherheit, DSGVO, Tests und Architektur."
+>
+  <p class="eyebrow">Leistung · KI-Code Audit</p>
+  <h1>KI-Code Audit & Refactoring: deinen KI-Prototyp produktionsreif machen</h1>
+  <p class="lead">
+    Dein Produkt ist mit KI-Unterstützung schnell entstanden und funktioniert, zumindest in der
+    Demo. Jetzt kommen echte Nutzer, Zahlungsdaten und Anforderungen dazu, und jede Änderung bricht
+    etwas anderes. Ich prüfe den Code, benenne die Risiken und bringe ihn in einen Zustand, in dem
+    du ihn sicher betreiben und weiterentwickeln kannst.
+  </p>
+
+  <h2>Typische Anzeichen, dass ein Audit fällig ist</h2>
+  <ul>
+    <li>Neue Features dauern immer länger, kleine Änderungen verursachen Fehler an ganz anderer Stelle.</li>
+    <li>Niemand im Team kann genau erklären, wie bestimmte Teile der Anwendung funktionieren.</li>
+    <li>Es gibt keine oder kaum automatisierte Tests.</li>
+    <li>API-Schlüssel, Datenbankzugänge oder Admin-Funktionen sind möglicherweise öffentlich erreichbar.</li>
+    <li>Ein Investor, Kunde oder Datenschutzbeauftragter fragt nach Sicherheit und DSGVO, und du bist dir nicht sicher.</li>
+    <li>Die Anwendung wird unter Last langsam oder die Cloud-Rechnung steigt ohne erkennbaren Grund.</li>
+  </ul>
+
+  <h2>Was ich bei einem KI-Code Audit prüfe</h2>
+  <dl>
+    <dt>Sicherheit</dt>
+    <dd>
+      Authentifizierung und Berechtigungen, offengelegte Secrets, Eingabevalidierung, Abhängigkeiten
+      mit bekannten Schwachstellen und erfundene oder veraltete Pakete, die KI-Assistenten gern
+      vorschlagen. Orientierung an den OWASP Top 10.
+    </dd>
+    <dt>Datenschutz & DSGVO</dt>
+    <dd>
+      Welche personenbezogenen Daten wohin fließen, welche Drittanbieter eingebunden sind, wo Daten
+      gespeichert und wie lange sie aufbewahrt werden.
+    </dd>
+    <dt>Architektur & Wartbarkeit</dt>
+    <dd>
+      Doppelter und widersprüchlicher Code, fehlende Struktur, unklare Zuständigkeiten zwischen
+      Frontend, Backend und Datenbank. Kurz: Wo technische Schulden entstanden sind und was sie dich
+      kosten.
+    </dd>
+    <dt>Tests & Betrieb</dt>
+    <dd>
+      Testabdeckung der kritischen Abläufe, Fehlerbehandlung, Logging, Monitoring, Backups und ein
+      reproduzierbares Deployment.
+    </dd>
+    <dt>Performance</dt>
+    <dd>Datenbankabfragen, Ladezeiten, unnötige Bundles und die Kosten der Infrastruktur.</dd>
+  </dl>
+
+  <h2>Ablauf</h2>
+  <ol>
+    <li>
+      <strong>Kurzes Erstgespräch:</strong> Was ist das Produkt, was ist das Ziel, was macht dir
+      Sorgen?
+    </li>
+    <li>
+      <strong>Production Readiness Audit:</strong> Ich lese den Code, prüfe Konfiguration und
+      Infrastruktur und teste die kritischen Abläufe.
+    </li>
+    <li>
+      <strong>Schriftlicher Bericht:</strong> Befunde nach Risiko sortiert, jeweils mit Aufwand und
+      Empfehlung. Verständlich für Gründer und Geschäftsführung, konkret genug für Entwickler.
+    </li>
+    <li>
+      <strong>Refactoring nach Priorität:</strong> Auf Wunsch setze ich die Maßnahmen um, kritische
+      Sicherheitslücken zuerst, oder begleite dein Team dabei.
+    </li>
+  </ol>
+
+  <h2>Refactoring statt Neuschreiben</h2>
+  <p>
+    Der Reflex nach einem schlechten Audit ist oft: „Dann schreiben wir alles neu.“ Das ist selten
+    die beste Option. Ein KI-generierter Prototyp enthält meist schon die richtige Fachlogik und das
+    Feedback echter Nutzer. Sinnvoller ist es in der Regel, die kritischen Pfade mit Tests
+    abzusichern und den Code dann Schritt für Schritt aufzuräumen, während das Produkt weiterläuft.
+  </p>
+
+  <h2>Häufige Fragen</h2>
+  <h3>Lohnt sich ein Audit schon für ein kleines MVP?</h3>
+  <p>
+    Gerade dann. Fehler in Datenmodell, Berechtigungen oder Architektur sind jetzt günstig zu
+    beheben. Mit jedem Monat Weiterentwicklung auf wackeliger Grundlage wird es teurer.
+  </p>
+  <h3>Mit welchen Werkzeugen und Technologien wurde der Code gebaut?</h3>
+  <p>
+    Das spielt eine kleinere Rolle, als man denkt. Ob Cursor, Lovable, Bolt, v0, Replit oder
+    ChatGPT: Am Ende ist es eine Webanwendung, meist mit JavaScript oder TypeScript, React oder
+    Next.js und einer Datenbank wie Postgres oder Supabase. Genau dort liegt meine Erfahrung.
+  </p>
+  <h3>Bist du gegen KI-gestützte Entwicklung?</h3>
+  <p>
+    Nein. Ich arbeite selbst mit KI-Assistenten. Sie sind ein enormer Beschleuniger, solange jemand
+    mit Erfahrung entscheidet, was davon in Produktion geht.
+  </p>
+
+  <ContactCta heading="KI-Code Audit anfragen" subject="Anfrage KI-Code Audit">
+    Erzähl mir kurz, was dein Produkt macht, womit es gebaut wurde und was dir Sorgen macht.
+    Ich melde mich mit einer ersten Einschätzung und einem Vorschlag für den Umfang des Audits.
+  </ContactCta>
+</BaseLayout>

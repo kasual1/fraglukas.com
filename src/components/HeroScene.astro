@@ -1,0 +1,263 @@
+---
+// Top of the home page: the header and the laptop stay in place while the first stretch of
+// scrolling opens the lid and then runs the terminal. After that the page scrolls as usual.
+// With reduced motion or without JavaScript there is no such stretch and the laptop is open.
+import RescueLaptop from './RescueLaptop.astro';
+import SiteHeader from './SiteHeader.astro';
+---
+
+<div class="track">
+  <div class="pin">
+    <SiteHeader />
+    <div class="scene">
+      <div class="intro">
+        <h1>Ich rette dein KI-Projekt</h1>
+        <p>
+          Ich prüfe KI-generierten Code, behebe Schwachstellen und mache deine Anwendung
+          produktionsreif.
+        </p>
+        <a class="more" href="#leistungen">
+          <span class="label">Mehr erfahren</span>
+          <span class="arrow" aria-hidden="true">↓</span>
+        </a>
+      </div>
+      <RescueLaptop />
+    </div>
+  </div>
+</div>
+
+<script>
+  const track = document.querySelector<HTMLElement>('.track');
+  const pin = track?.querySelector<HTMLElement>('.pin');
+  const screen = track?.querySelector<SVGSVGElement>('[data-duration]');
+  const more = track?.querySelector<HTMLAnchorElement>('.more');
+
+  // The same condition as in the stylesheet.
+  const animated = matchMedia('(scripting: enabled) and (prefers-reduced-motion: no-preference)');
+
+  if (track && pin && screen && more && animated.matches) {
+    // Parts of the scroll distance, from 0 to 1.
+    const lid = { from: 0, to: 0.42 };
+    const terminal = { from: 0.44, to: 0.94 };
+    const part = (p: number, { from, to }: typeof lid) =>
+      Math.min(Math.max((p - from) / (to - from), 0), 1);
+
+    // Each terminal element is visible from data-from until data-until (or the end).
+    const duration = Number(screen.dataset.duration);
+    const animations = [...screen.querySelectorAll<SVGElement>('[data-from]')].map((element) => {
+      const from = Number(element.dataset.from) / duration;
+      const until = Number(element.dataset.until ?? duration) / duration;
+      const hidden = { visibility: 'hidden', easing: 'step-end' };
+      const visible = { visibility: 'visible', easing: 'step-end' };
+      const animation = element.animate(
+        [
+          { ...hidden, offset: 0 },
+          { ...visible, offset: from },
+          { ...(until < 1 ? hidden : visible), offset: until },
+          ...(until < 1 ? [{ ...hidden, offset: 1 }] : []),
+        ],
+        { duration, fill: 'both' },
+      );
+      animation.pause();
+      return animation;
+    });
+
+    const target = () => {
+      const distance = track.offsetHeight - pin.offsetHeight;
+      return Math.min(Math.max(-track.getBoundingClientRect().top / distance, 0), 1);
+    };
+
+    const show = (p: number) => {
+      const opened = part(p, lid);
+      const eased = opened * opened * (3 - 2 * opened);
+      track.style.setProperty('--closed', String(1 - eased));
+      // Faded out by now (see .intro), so it must not be clickable either.
+      more.style.visibility = 1 - eased > 0.7 ? '' : 'hidden';
+      for (const animation of animations) animation.currentTime = part(p, terminal) * duration;
+    };
+
+    // Follows the scroll position with a short delay, so mouse wheel steps look smooth.
+    let current = target();
+    let last = 0;
+    let running = false;
+    const follow = (now: number) => {
+      const goal = target();
+      current += (goal - current) * (1 - Math.exp(-Math.min(now - last, 50) / 90));
+      last = now;
+      running = Math.abs(goal - current) > 0.0005;
+      if (!running) current = goal;
+      show(current);
+      if (running) requestAnimationFrame(follow);
+    };
+    const start = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(follow);
+    };
+
+    // The browser's own smooth scrolling, only for this link.
+    more.addEventListener('click', () => {
+      const { style } = document.documentElement;
+      style.scrollBehavior = 'smooth';
+      addEventListener('scrollend', () => (style.scrollBehavior = ''), { once: true });
+    });
+
+    show(current);
+    addEventListener('scroll', start, { passive: true });
+    addEventListener('resize', start);
+  }
+</script>
+
+<style>
+  /* The lid's invisible margin gets wider than a phone while closed; clip keeps sticky working. */
+  .pin {
+    /* For cqw below: its width, also where a percentage would mean something else. */
+    container-type: inline-size;
+    overflow-x: clip;
+  }
+
+  .scene {
+    /* Never taller than what is left of the window below the header. */
+    --above: 15rem;
+
+    /* A property, so the centring on phones can use it too. */
+    --width: max(14rem, min(34rem, 100cqw - 3rem, (100svh - var(--above)) * 852 / 756));
+
+    position: relative;
+    width: var(--width);
+    margin: 108px auto 0;
+  }
+
+  /* Centred on the laptop, but not limited to its width. */
+  .intro {
+    position: relative;
+    z-index: 1; /* above the laptop's box, which would catch the clicks on the link */
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 3rem);
+    margin-bottom: 4rem;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .intro h1 {
+    letter-spacing: -0.06em;
+  }
+
+  .intro p {
+    max-width: 36rem;
+    margin: 1rem auto 0;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: 2.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .more:hover .label {
+    text-decoration: underline;
+  }
+
+  .arrow {
+    display: block;
+    margin-top: 0.25rem;
+  }
+
+  @media (max-width: 30rem) {
+    .scene {
+      --above: 16rem;
+
+      margin-top: 76px;
+    }
+  }
+
+  /* With JavaScript the phone header is one row, see SiteHeader.astro. */
+  @media (max-width: 30rem) and (scripting: enabled) {
+    .scene {
+      --above: 12.75rem;
+    }
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .track {
+      --closed: 1;
+    }
+
+    /* The stretch of scrolling during which the page stands still. */
+    .track::after {
+      content: '';
+      display: block;
+      height: 160svh;
+    }
+
+    .pin {
+      position: sticky;
+      top: 0;
+    }
+
+    /* In the free space above the closed laptop; fades out while the lid rises into it. */
+    .intro {
+      position: absolute;
+      top: 0;
+      margin: 0;
+      opacity: calc((var(--closed) - 0.7) * 4);
+    }
+
+    /* Low windows: the laptop is smaller, so there is less space above it. */
+    @media (max-height: 40rem) {
+      .intro {
+        top: -4.5rem;
+      }
+    }
+
+    @media (max-height: 32rem) {
+      .intro {
+        top: -1.25rem;
+      }
+
+      .more {
+        display: none;
+      }
+    }
+
+    /*
+     * Phones: the text needs more lines, so it reaches further above the laptop. Text and closed
+     * laptop together sit in the middle of the space below the header, but at least 166px down.
+     */
+    @media (max-width: 36rem) {
+      .scene {
+        --above: 18.375rem;
+        /* How far the text starts above the laptop's box. */
+        --intro: 7.375rem;
+        /* The phone header's height: its padding plus the 44px menu button, see SiteHeader.astro. */
+        --header: 4.25rem;
+
+        /* Where the laptop alone (852x756) is in the middle of the space below the header. */
+        --centred: calc((100svh - var(--header) - var(--width) * 756 / 852) / 2);
+        /* At the start the text above it is included, so the laptop sits lower. */
+        --start: max(166px, var(--centred) + var(--intro) / 2);
+
+        margin-top: var(--start);
+        /* Moves up to the middle while the text fades out (see .intro: --closed 0.95 to 0.7). */
+        translate: 0 calc((var(--centred) - var(--start)) * clamp(0, (0.95 - var(--closed)) * 4, 1));
+      }
+
+      .intro {
+        top: calc(var(--intro) * -1);
+      }
+    }
+
+    @media (max-width: 36rem) and (max-height: 40rem) {
+      .scene {
+        --intro: 8rem;
+      }
+    }
+  }
+</style>

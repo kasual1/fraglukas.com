@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="cm cm-boiler" role="img" aria-labelledby="cm-boiler-title">
+<!--
+  The Boiler Pump (crazy-machines family). Animatable parts, all transform-box: view-box,
+  pivots in viewBox units:
+    .cm-boiler__machine        whole machine        pivot 200 352 (base centre)   shudder
+    .cm-boiler__jar            glass jar            pivot 200 104 (jar base)      static
+    .cm-boiler__glow           jar halo             pivot 200 76                  pulse
+    .cm-boiler__bubble        4 bubbles (n = 1-4)  translate only                rise
+    .cm-boiler__needle         gauge needle         pivot 170 214 (hub)           wobble + flick
+    .cm-boiler__valve          red valve wheel      pivot 298 216 (hub)           jerky turn
+    .cm-boiler__funnel         funnel               pivot 256 100 (spout)         static
+    .cm-boiler__puff          3 puffs (n = 1-3)    pivot = own centre            puff
+-->
+<title id="cm-boiler-title">The Boiler Pump</title>
+<style>
+.cm-boiler__machine,.cm-boiler__jar,.cm-boiler__glow,.cm-boiler__bubble,.cm-boiler__needle,.cm-boiler__valve,.cm-boiler__funnel,.cm-boiler__puff{transform-box:view-box}
+.cm-boiler__machine{transform-origin:200px 352px}
+.cm-boiler__jar{transform-origin:200px 104px}
+.cm-boiler__glow{transform-origin:200px 76px}
+.cm-boiler__needle{transform-origin:170px 214px}
+.cm-boiler__valve{transform-origin:298px 216px}
+.cm-boiler__funnel{transform-origin:256px 100px}
+.cm-boiler__puff--1{transform-origin:268px 52px}
+.cm-boiler__puff--2{transform-origin:277px 43px}
+.cm-boiler__puff--3{transform-origin:262px 40px}
+@media (prefers-reduced-motion:no-preference){
+.cm-boiler__machine{animation:cm-boiler-shudder 4s ease-in-out infinite}
+.cm-boiler__glow{animation:cm-boiler-pulse 2.6s ease-in-out infinite alternate}
+.cm-boiler__bubble{animation:cm-boiler-rise 2.4s ease-in infinite}
+.cm-boiler__bubble--2{animation-duration:1.9s;animation-delay:-1.1s}
+.cm-boiler__bubble--3{animation-duration:2.8s;animation-delay:-.5s}
+.cm-boiler__bubble--4{animation-duration:2.1s;animation-delay:-1.6s}
+.cm-boiler__needle{animation:cm-boiler-needle 5.2s ease-in-out infinite}
+.cm-boiler__valve{animation:cm-boiler-valve 6s ease-in-out infinite}
+.cm-boiler__puff{animation:cm-boiler-puff 4s ease-out infinite both}
+.cm-boiler__puff--2{animation-delay:.15s}
+.cm-boiler__puff--3{animation-delay:.3s}
+@keyframes cm-boiler-shudder{0%,16%,100%{transform:none}2%{transform:translate(-1.5px,0) rotate(-.8deg)}5%{transform:translate(1.5px,-1px) rotate(.8deg)}8%{transform:translate(-1px,0) rotate(-.5deg)}11%{transform:translate(.5px,0) rotate(.3deg)}}
+@keyframes cm-boiler-pulse{from{opacity:.45;transform:scale(.94)}to{opacity:.9;transform:scale(1.06)}}
+@keyframes cm-boiler-rise{0%{transform:translate(0,8px);opacity:0}15%{opacity:1}50%{transform:translate(1.5px,-5px)}85%{opacity:1}100%{transform:translate(-1px,-18px);opacity:0}}
+@keyframes cm-boiler-needle{0%,100%{transform:rotate(0)}7%{transform:rotate(7deg)}14%{transform:rotate(-3deg)}22%{transform:rotate(9deg)}30%{transform:rotate(1deg)}38%{transform:rotate(8deg)}46%{transform:rotate(-2deg)}54%{transform:rotate(5deg)}60%{transform:rotate(2deg)}63%{transform:rotate(100deg)}66%{transform:rotate(92deg)}69%{transform:rotate(104deg)}72%{transform:rotate(95deg)}80%{transform:rotate(-6deg)}86%{transform:rotate(5deg)}92%{transform:rotate(-2deg)}}
+@keyframes cm-boiler-valve{0%{transform:rotate(0)}6%{transform:rotate(70deg)}9%,30%{transform:rotate(62deg)}36%{transform:rotate(150deg)}39%,62%{transform:rotate(140deg)}68%{transform:rotate(250deg)}71%,90%{transform:rotate(240deg)}96%{transform:rotate(365deg)}100%{transform:rotate(360deg)}}
+@keyframes cm-boiler-puff{0%{opacity:0;transform:translate(-6px,16px) scale(.3)}6%{opacity:1}40%,100%{opacity:0;transform:translate(8px,-16px) scale(1.15)}}
+}
+</style>
+<defs>
+  <filter id="cm-boiler-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="200" cy="354" rx="104" ry="10" opacity=".12"/>
+<g class="cm-boiler__machine" stroke="#262a31" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <g class="cm-boiler__body">
+    <!-- legs -->
+    <g fill="#bcc4cc" stroke-width="4">
+      <path d="M141,304H157L150,346H136Z"/>
+      <path d="M243,304H259L264,346H250Z"/>
+      <path d="M192,312H208L207,354H193Z"/>
+    </g>
+    <g fill="#959fa9" stroke="none">
+      <path d="M150,306H155L148,344H145Z"/>
+      <path d="M252,306H257L262,344H259Z"/>
+      <path d="M201,314H206L205,352H200Z"/>
+    </g>
+    <g fill="#5d6670" stroke-width="4">
+      <rect x="129" y="343" width="28" height="9" rx="4.5"/>
+      <rect x="243" y="343" width="28" height="9" rx="4.5"/>
+      <rect x="185" y="350" width="30" height="9" rx="4.5"/>
+    </g>
+    <!-- tank: fill, shade, details, outline last -->
+    <path d="M125,148A75,32 0 0 1 275,148V304A75,16 0 0 1 125,304Z" fill="#dfe4e8" stroke="none"/>
+    <path d="M250,124.2A75,32 0 0 1 275,148V304A75,16 0 0 1 205,320C232,317 250,310 250,298Z" fill="#bcc4cc" stroke="none"/>
+    <path d="M137,182V246" stroke="#fff" stroke-width="4" opacity=".8"/>
+    <g fill="#b8702f" stroke="none" opacity=".45">
+      <path d="M226,130q5,-2 8,1q-1,4 -6,3q-3,-1 -2,-4z"/>
+      <path d="M139,300q4,-1 6,2q-2,3 -6,1z"/>
+      <path d="M196,186q3,-2 5,0q0,3 -4,3q-2,-1 -1,-3z"/>
+      <path d="M262,182q3,0 4,3q-2,2 -5,0z"/>
+      <path d="M131,236q3,-1 4,2q-2,2 -4,0z"/>
+    </g>
+    <path d="M125,148A75,16 0 0 0 275,148V160A75,16 0 0 1 125,160Z" fill="#bcc4cc" stroke="none"/>
+    <path d="M250,159.9A75,16 0 0 0 275,148V160A75,16 0 0 1 250,171.9Z" fill="#959fa9" stroke="none"/>
+    <path d="M125,148A75,16 0 0 0 275,148M125,160A75,16 0 0 0 275,160M125,286A75,16 0 0 0 275,286" fill="none"/>
+    <g fill="#dfe4e8" stroke-width="2">
+      <circle cx="135" cy="162" r="3"/><circle cx="162.5" cy="167.9" r="3"/><circle cx="200" cy="170" r="3"/><circle cx="237.5" cy="167.9" r="3"/><circle cx="265" cy="162" r="3"/>
+      <circle cx="140" cy="296.3" r="3"/><circle cx="200" cy="302" r="3"/>
+    </g>
+    <path d="M125,148A75,32 0 0 1 275,148V304A75,16 0 0 1 125,304Z" fill="none" stroke-width="4"/>
+    <!-- jar collar + funnel pipe collar -->
+    <rect x="178" y="100" width="44" height="16" rx="3" fill="#bcc4cc" stroke-width="4"/>
+    <rect x="211" y="102" width="9" height="12" rx="1" fill="#959fa9" stroke="none"/>
+    <path d="M256,126V98" stroke-width="18"/>
+    <path d="M256,126V98" stroke="#a46a3c" stroke-width="10"/>
+    <path d="M254,126V98" stroke="#c98a55" stroke-width="6"/>
+    <rect x="246" y="121" width="20" height="9" rx="2" fill="#bcc4cc"/>
+    <!-- crack + X tape patch -->
+    <path d="M132,270l7,4 5,-5 8,6 7,-6 8,7 6,-5 9,4" fill="none"/>
+    <g fill="#ecebe4">
+      <path d="M137.4,260.6L169.4,292.6 178.6,283.4 146.6,251.4 142.9,250.8 143.5,254.5 139.9,253.9 140.5,257.5 136.8,256.9Z"/>
+      <path d="M169.4,251.4L137.4,283.4 136.8,287.1 140.5,286.5 139.9,290.1 143.5,289.5 142.9,293.2 146.6,292.6 178.6,260.6Z"/>
+    </g>
+    <path d="M148.1,269.1L154.4,265.3M154.5,282.6L148.2,278.8" stroke="#c8c6bb" stroke-width="2"/>
+    <!-- loop pipe -->
+    <g fill="none">
+      <path d="M131,264H100A14,14 0 0 1 86,250V116A14,14 0 0 1 100,102H134A14,14 0 0 1 148,116V124" stroke-width="22"/>
+      <path d="M131,264H100A14,14 0 0 1 86,250V116A14,14 0 0 1 100,102H134A14,14 0 0 1 148,116V124" stroke="#959fa9" stroke-width="14"/>
+      <path d="M128.5,261.5H97.5A14,14 0 0 1 83.5,247.5V116A16.5,16.5 0 0 1 100,99.5H131.5A14,14 0 0 1 145.5,113.5V121.5" stroke="#bcc4cc" stroke-width="9"/>
+    </g>
+    <g fill="#bcc4cc">
+      <rect x="121" y="250" width="9" height="28" rx="2"/>
+      <rect x="136" y="119" width="24" height="9" rx="2"/>
+    </g>
+    <path d="M72,178Q86,183 100,178V192Q86,197 72,192Z" fill="#ecebe4"/>
+    <path d="M82,182L85,192" stroke="#c8c6bb" stroke-width="2"/>
+    <!-- gauge -->
+    <circle cx="170" cy="214" r="28" fill="#e0b04a" stroke-width="4"/>
+    <path d="M188.4,195.6A26,26 0 0 1 151.6,232.4Z" fill="#c4922f" stroke="none"/>
+    <circle cx="170" cy="214" r="21" fill="#f4f4f1"/>
+    <path d="M183.9,206A16,16 0 0 1 183.9,222" fill="none" stroke="#e0533d" stroke-width="4" stroke-linecap="butt"/>
+    <path d="M158.3,220.8L154,223.2M158.3,207.2L154,204.8M170,200.5L170,195.5M181.7,207.2L186,204.8M181.7,220.8L186,223.2" stroke-width="2"/>
+    <!-- patch plate + wire -->
+    <g transform="rotate(-4 233 209)">
+      <rect x="208" y="186" width="50" height="46" rx="3" fill="#d7ead0"/>
+      <path d="M249,187.3H253.5A3,3 0 0 1 256.8,190.5V227.5A3,3 0 0 1 253.5,230.8H249Z" fill="#b6d1ac" stroke="none"/>
+      <rect x="208" y="186" width="50" height="46" rx="3" fill="none"/>
+      <g fill="#dfe4e8" stroke-width="2">
+        <circle cx="214" cy="192" r="3"/><circle cx="252" cy="192" r="3"/><circle cx="214" cy="226" r="3"/><circle cx="252" cy="226" r="3"/>
+      </g>
+      <circle cx="233" cy="222" r="3.5" fill="#262a31" stroke="none"/>
+    </g>
+    <!-- valve stub -->
+    <path d="M273,216H296" stroke-width="14"/>
+    <path d="M273,216H296" stroke="#959fa9" stroke-width="7"/>
+    <rect x="270" y="205" width="7" height="22" rx="2" fill="#bcc4cc"/>
+    <!-- battery -->
+    <g fill="#bcc4cc">
+      <rect x="221" y="245" width="10" height="9" rx="1.5"/>
+      <rect x="257" y="245" width="10" height="9" rx="1.5" fill="#e0533d"/>
+    </g>
+    <path d="M262,247C262,236 248,238 245,230C243,225 238,224 234,222" fill="none" stroke-width="7"/>
+    <path d="M262,247C262,236 248,238 245,230C243,225 238,224 234,222" fill="none" stroke="#e0533d" stroke-width="2.5"/>
+    <rect x="214" y="252" width="60" height="46" rx="4" fill="#5d6670" stroke-width="4"/>
+    <rect x="263" y="254" width="9" height="42" rx="2" fill="#4a525a" stroke="none"/>
+    <rect x="216" y="272" width="56" height="12" fill="#f2c94c" stroke="none"/>
+    <rect x="263" y="272" width="9" height="12" fill="#d3a93a" stroke="none"/>
+    <path d="M216,262H272M216,272H272M216,284H272" fill="none"/>
+    <path d="M236,240L236,306 238.3,309 240.7,306 243,309 245.3,306 247.7,309 250,306 250,240 247.7,237 245.3,240 243,237 240.7,240 238.3,237Z" fill="#ecebe4"/>
+    <path d="M237.5,253.2L245.2,255.1M248.5,291.5L240.8,293.4" stroke="#c8c6bb" stroke-width="2"/>
+  </g>
+
+  <g class="cm-boiler__needle">
+    <path d="M172.5,218.3L161.5,199.3" stroke-width="3"/>
+    <circle cx="170" cy="214" r="3.5" fill="#e0533d" stroke-width="2"/>
+  </g>
+
+  <g class="cm-boiler__valve">
+    <path d="M298,201V231M283,216H313" stroke-width="8.5"/>
+    <circle cx="298" cy="216" r="15" fill="none" stroke-width="12"/>
+    <circle cx="298" cy="216" r="15" fill="none" stroke="#e0533d" stroke-width="5.5"/>
+    <path d="M298,203V229M285,216H311" stroke="#e0533d" stroke-width="3.5"/>
+    <circle cx="298" cy="216" r="4.5" fill="#e0533d"/>
+  </g>
+
+  <g class="cm-boiler__jar">
+    <g class="cm-boiler__glow">
+      <rect x="168" y="50" width="64" height="58" rx="18" fill="#5dff9b" stroke="none" filter="url(#cm-boiler-blur)"/>
+    </g>
+    <rect x="172" y="46" width="56" height="58" rx="11" fill="#cfeef0" fill-opacity=".55" stroke="none"/>
+    <path d="M174,64A26,4.5 0 0 0 226,64V93A9,9 0 0 1 217,102H183A9,9 0 0 1 174,93Z" fill="#5dff9b" stroke="none"/>
+    <path d="M215,67.8Q221,66.6 226,64V93A9,9 0 0 1 217,102H209C213,96 215,90 215,82Z" fill="#22c76a" stroke="none"/>
+    <ellipse cx="200" cy="64" rx="26" ry="4.5" fill="#d6ffe4" stroke="none"/>
+    <g class="cm-boiler__bubbles" fill="#d6ffe4" stroke="none">
+      <g class="cm-boiler__bubble cm-boiler__bubble--1"><circle cx="186" cy="88" r="3.2"/></g>
+      <g class="cm-boiler__bubble cm-boiler__bubble--2"><circle cx="203" cy="82" r="2.4"/></g>
+      <g class="cm-boiler__bubble cm-boiler__bubble--3"><circle cx="212" cy="90" r="3.6"/></g>
+      <g class="cm-boiler__bubble cm-boiler__bubble--4"><circle cx="195" cy="94" r="2"/></g>
+    </g>
+    <path d="M180,74V92" stroke="#fff" stroke-width="3.5" opacity=".85"/>
+    <rect x="172" y="46" width="56" height="58" rx="11" fill="none" stroke-width="4"/>
+    <rect x="175" y="37" width="50" height="13" rx="3" fill="#bcc4cc" stroke-width="4"/>
+    <rect x="214" y="39" width="9" height="9" rx="1" fill="#959fa9" stroke="none"/>
+    <path d="M170.1,50.1L156.1,64.1 156.3,67.8 160,68 160.2,71.7 163.9,71.9 177.9,57.9Z" fill="#c8c6bb"/>
+    <path d="M170,47Q200,52 230,47V59Q200,64 170,59Z" fill="#ecebe4"/>
+    <path d="M190,51L193,59M213,50L210,57" stroke="#c8c6bb" stroke-width="2"/>
+  </g>
+
+  <g class="cm-boiler__funnel">
+    <g transform="rotate(10 256 100)">
+      <path d="M234,66L251,90V102H261V90L278,66Z" fill="#dfe4e8" stroke="none"/>
+      <path d="M256,70L278,66L261,90V102H256Z" fill="#bcc4cc" stroke="none"/>
+      <path d="M234,66L251,90V102H261V90L278,66Z" fill="none" stroke-width="4"/>
+      <ellipse cx="256" cy="66" rx="22" ry="6" fill="#5d6670" stroke-width="4"/>
+      <path d="M248,92Q256,95 264,92V103Q256,106 248,103Z" fill="#ecebe4"/>
+    </g>
+  </g>
+
+  <g class="cm-boiler__steam" fill="#f4f4f1">
+    <g class="cm-boiler__puff cm-boiler__puff--1"><path d="M268,44.4A5.9,5.9 0 0 1 275.9,49.8A5.4,5.4 0 0 1 273.3,58.2A6.3,6.3 0 0 1 263.1,57.7A5.5,5.5 0 0 1 259.4,49.6A6.2,6.2 0 0 1 268,44.4Z"/></g>
+    <g class="cm-boiler__puff cm-boiler__puff--2"><path d="M280.5,37.8A4.3,4.3 0 0 1 283.3,44.1A4.5,4.5 0 0 1 277.7,48.9A4.7,4.7 0 0 1 271.1,45.2A4.2,4.2 0 0 1 272.3,38.6A5.1,5.1 0 0 1 280.5,37.8Z"/></g>
+    <g class="cm-boiler__puff cm-boiler__puff--3"><path d="M261,35A4.1,4.1 0 0 1 266.9,37.8A3.6,3.6 0 0 1 266.3,43.5A4.2,4.2 0 0 1 259.6,44.2A3.8,3.8 0 0 1 256.1,39.3A4,4 0 0 1 261,35Z"/></g>
+  </g>
+</g>
+</svg>

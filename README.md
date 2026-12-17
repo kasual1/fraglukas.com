@@ -1,8 +1,8 @@
-# lukasmuehlenbeck.dev
+# fraglukas.com
 
-Source for [lukasmuehlenbeck.dev](https://lukasmuehlenbeck.dev), a website about web development. It is built with [Astro](https://astro.build).
+Source for [fraglukas.com](https://fraglukas.com), the website of Lukas Mühlenbeck, a freelance senior web developer. It is built with [Astro](https://astro.build).
 
-The site is fully static. Pages ship no client-side JavaScript by default, use system fonts, and the CSS is small enough to be inlined into the HTML.
+The site is fully static. The only client-side JavaScript is a small amount that opens the services menu and animates the logo (eyes that follow the cursor, glare on the glasses) and the home page's laptop, which opens and runs a terminal while scrolling. Pages use one self-hosted font (JetBrains Mono), and the CSS is small enough to be inlined into the HTML.
 
 ## Requirements
 
@@ -27,8 +27,10 @@ All commands are run from the root of the project:
 /
 ├── public/              # Static files served as-is (favicon, images, ...)
 │   ├── _headers         # Cloudflare response headers (caching)
-│   ├── favicon.ico      # Fallback for browsers without SVG favicons
-│   └── favicon.svg
+│   ├── apple-touch-icon.png  # Home screen icon on iPhone and iPad
+│   ├── favicon.ico      # Browser tabs: 16, 32 and 48 pixels
+│   ├── favicon.png      # Larger version, for example for search results
+│   └── robots.txt       # Lets all crawlers index the whole site
 ├── src/
 │   ├── layouts/         # Page shells: <html>, <head>, metadata
 │   │   └── BaseLayout.astro
@@ -48,7 +50,7 @@ Reusable UI goes in `src/components/` once it is needed. Styles that belong to a
 Cloudflare, connected to this GitHub repository: build command `npm run build`, output
 directory `dist`. Every push to `main` deploys to production; other branches get preview URLs.
 
-- `public/_headers` is copied into the build. It lets browsers cache everything in `/_astro/`
+- `public/_headers` is copied into the build. It lets browsers cache everything in `/_static/`
   (file names contain a content hash) for a year.
 - Pages are built as `about.html` rather than `about/index.html`, with `trailingSlash: 'never'`,
   so Cloudflare serves them at `/about` without a trailing slash.
