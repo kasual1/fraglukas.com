@@ -116,6 +116,8 @@ const closer = {
     <div class="lid">
       {/* Outside of the lid, seen from straight above: hinge at the top, front edge at the bottom. */}
       <Image class="cover" src={cover} {...closer} widths={[490, 740, 1110, cover.width]} />
+      {/* The red dot of the logo on the cover, glowing while the laptop sleeps. */}
+      <div class="cover dot-layer"><div class="dot"></div></div>
     </div>
   </div>
   {/* The hinges again, in front of the lid. */}
@@ -225,6 +227,30 @@ const closer = {
     transform: translateZ(calc(var(--thickness) * -1 - 0.04cqw)) rotateX(180deg);
   }
 
+  /* The logo's dot, at 1305/737 of the 1704x892 cover picture. */
+  .dot-layer {
+    clip-path: none;
+    pointer-events: none;
+  }
+
+  .dot {
+    --glow: 229 52 43;
+
+    position: absolute;
+    left: calc(1305 / 1704 * 100%);
+    top: calc(737.5 / 892 * 100%);
+    width: 0.46cqw;
+    height: 0.46cqw;
+    border-radius: 0.08cqw;
+    background: #ff5a4a;
+    translate: -50% -50%;
+    rotate: 45deg;
+    box-shadow:
+      0 0 0.4cqw 0.05cqw rgb(255 90 74 / 0.95),
+      0 0 1.4cqw 0.35cqw rgb(var(--glow) / 0.6),
+      0 0 3.5cqw 0.9cqw rgb(var(--glow) / 0.28);
+  }
+
   /* Light from the screen: a halo behind the laptop ... */
   .laptop::before,
   .laptop::after {
@@ -331,6 +357,10 @@ const closer = {
       animation: breathe 4s ease-in-out infinite alternate;
     }
 
+    .dot {
+      animation: pulse 3.2s ease-in-out infinite alternate;
+    }
+
     .cursor {
       animation: blink 1.1s step-end infinite;
     }
@@ -340,6 +370,19 @@ const closer = {
   @keyframes breathe {
     to {
       opacity: calc(var(--strength) * 0.65);
+    }
+  }
+
+  /* The dot breathes slowly, like a sleeping laptop's. */
+  @keyframes pulse {
+    from {
+      opacity: 0.25;
+      filter: brightness(0.8);
+    }
+
+    to {
+      opacity: 1;
+      filter: brightness(1.15);
     }
   }
 
