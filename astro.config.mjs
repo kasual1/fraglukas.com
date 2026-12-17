@@ -1,11 +1,18 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   // Used for canonical URLs and anything else that needs absolute links.
   site: 'https://fraglukas.com',
   trailingSlash: 'never',
+  integrations: [
+    // Writes sitemap-index.xml and sitemap-0.xml; referenced from public/robots.txt.
+    sitemap({
+      filter: (page) => !/\/404\/?$/.test(page),
+    }),
+  ],
   build: {
     // about.html instead of about/index.html, so Cloudflare serves /about without a trailing slash
     format: 'file',
