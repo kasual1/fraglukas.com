@@ -288,12 +288,16 @@ const closer = {
     }
   }
 
-  /* ... and an overlay that brightens the bezel and spills onto the keyboard. */
+  /*
+   * ... and an overlay that brightens the bezel and spills onto the keyboard. Its upper light
+   * reaches 13% above the laptop, where the opening lid does not cover it yet, so the box does
+   * too: 1.13 times the laptop's height, which the percentages below refer to.
+   */
   .laptop::after {
-    inset: 0;
+    inset: -13% 0 0;
     background:
-      radial-gradient(50% 42% at 50% 29%, rgb(var(--light) / 0.16) 40%, transparent),
-      radial-gradient(38% 20% at 50% 68%, rgb(var(--light) / 0.2), transparent);
+      radial-gradient(50% 37.17% at 50% 37.17%, rgb(var(--light) / 0.16) 40%, transparent),
+      radial-gradient(38% 17.7% at 50% 71.68%, rgb(var(--light) / 0.2), transparent);
     mix-blend-mode: screen;
   }
 
